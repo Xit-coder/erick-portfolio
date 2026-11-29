@@ -350,3 +350,13 @@ test('carrossel percorre os cinco projetos e o terminal não está disponível',
   await page.getByRole('combobox').fill('terminal')
   await expect(page.getByText('Nenhum resultado.')).toBeVisible()
 })
+
+test('controle de rotação do carrossel pausa e retoma', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/')
+  const carousel = page.getByRole('region', { name: 'Vitrine de projetos' })
+  await carousel.getByRole('button', { name: 'Pausar rotação' }).click()
+  await expect(carousel.getByRole('button', { name: 'Iniciar rotação' })).toBeVisible()
+  await carousel.getByRole('button', { name: 'Iniciar rotação' }).click()
+  await expect(carousel.getByRole('button', { name: 'Pausar rotação' })).toBeVisible()
+})

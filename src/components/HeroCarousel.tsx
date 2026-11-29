@@ -43,12 +43,12 @@ export function HeroCarousel({ suspended }: { suspended: boolean }) {
 
   return <section className="hero-carousel" aria-label="Vitrine de projetos" aria-roledescription="carrossel"
     data-enter="work" onMouseEnter={() => setHovered(true)} onMouseLeave={() => setHovered(false)}
-    onFocusCapture={event => { if (!event.currentTarget.contains(event.relatedTarget)) setPlaying(false) }}>
+    onFocusCapture={event => { if (!event.currentTarget.contains(event.relatedTarget) && !(event.target instanceof Element && event.target.closest('[data-rotation-control]'))) setPlaying(false) }}>
     <div className="hero-carousel-bar">
       <span className="carousel-eyebrow">PROJETOS EM DESTAQUE</span>
       <div className="carousel-controls">
         <span className="carousel-count">{String(index + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
-        <button type="button" aria-label={playing ? 'Pausar rotação' : 'Iniciar rotação'}
+        <button data-rotation-control type="button" aria-label={playing ? 'Pausar rotação' : 'Iniciar rotação'}
           onClick={() => setPlaying(value => !value)}>{playing ? <Pause size={17}/> : <Play size={17}/>}</button>
         <button type="button" aria-label="Projeto anterior" onClick={() => move(-1)}><ArrowLeft size={20}/></button>
         <button type="button" aria-label="Próximo projeto" onClick={() => move(1)}><ArrowRight size={20}/></button>
