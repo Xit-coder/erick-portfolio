@@ -325,3 +325,34 @@ test('o HTML pré-renderizado mantém conteúdo e links com JavaScript desligado
     await expect(page.getByRole('link', { name: 'Repositório público' })).toBeVisible()
   } finally { await context.close() }
 })
+
+test('grade violeta ocupa duas linhas no desktop e uma coluna sem overflow no mobile', async ({ page }) => {
+  await reduced(page)
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const cards = page.locator('.project-showcase > li')
+  await expect(cards).toHaveCount(5)
+  const boxes = await cards.evaluateAll(nodes => nodes.map(node => {
+    const r = node.getBoundingClientRect()
+    return { x: r.x, y: r.y, width: r.width }
+  }))
+  expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2)
+  expect(boxes[2].y).toBeGreaterThan(boxes[0].y)
+  expect(Math.abs(boxes[2].y - boxes[3].y)).toBeLessThan(2)
+  expect(Math.abs(boxes[2].y - boxes[4].y)).toBeLessThan(2)
+  for (const image of await cards.locator('.case-image img').all()) {
+    await image.scrollIntoViewIfNeeded()
+    await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0)
+  }
+  await page.setViewportSize({ width: 390, height: 844 })
+  const mobile = await cards.evaluateAll(nodes => nodes.map(node => {
+    const r = node.getBoundingClientRect()
+    return { x: r.x, y: r.y, width: r.width }
+  }))
+  for (let i = 1; i < mobile.length; i++) {
+    expect(Math.abs(mobile[i].x - mobile[0].x)).toBeLessThan(2)
+    expect(Math.abs(mobile[i].width - mobile[0].width)).toBeLessThan(2)
+    expect(mobile[i].y).toBeGreaterThan(mobile[i-1].y)
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+})

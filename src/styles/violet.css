@@ -102,7 +102,10 @@
   .hero-inner { grid-template-columns: minmax(0, 1fr); padding-block: 2rem .8rem; gap: 1.65rem; }
   .hero h1 { font-size: clamp(2.75rem, 10vw, 4.4rem); }
   .project-showcase, .project-showcase[data-curated='true'] { grid-template-columns: minmax(0, 1fr); }
-  .project-showcase > li, .project-showcase[data-curated='true'] > li:nth-child(n), .project-showcase:not([data-curated='true']) > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .project-showcase > li,
+  .project-showcase[data-curated='true'] > li:nth-child(n),
+  .project-showcase[data-curated='true'] > li:last-child:nth-child(odd),
+  .project-showcase:not([data-curated='true']) > li:last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; }
   .intro-tech-chip { opacity: 0; font-size: .56rem; }
   .intro-acts { background: #10081cc7; border-radius: 12px; padding-inline: .6rem; }
 }
