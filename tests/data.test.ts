@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { filterProjects, projects, projectPath } from '../src/data/projects'
 import { pageMetadata } from '../src/data/seo'
-import { matchesQuery, matchCommands, parseCommand } from '../src/lib/commands'
+import { matchesQuery } from '../src/lib/commands'
 
 describe('dados do portfólio', () => {
   it('aplica os filtros em conjunto e permite limpar todos', () => {
@@ -20,10 +20,7 @@ describe('dados do portfólio', () => {
     expect(projects.filter(item => item.repository).map(item => item.slug)).toEqual(['codeatlas'])
     expect(projects.every(item => item.shots.length > 0)).toBe(true)
   })
-  it('normaliza comandos e busca sem acentos', () => {
-    expect(parseCommand('  WhoAmI  ')).toBe('whoami')
-    expect(parseCommand('help extra')).toBeUndefined()
-    expect(matchCommands('pr')).toEqual(['projects'])
+  it('normaliza busca sem acentos', () => {
     expect(matchesQuery('verta stack', 'VÉRTA · Full Stack')).toBe(true)
   })
 })

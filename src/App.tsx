@@ -1,4 +1,4 @@
-import { ArrowUp, RotateCcw, Terminal } from 'lucide-react'
+import { ArrowUp, RotateCcw } from 'lucide-react'
 import { Component, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Brand, Header } from './components/Header'
@@ -12,8 +12,7 @@ import { NotFound } from './pages/NotFound'
 
 const Palette = lazy(() => import('./components/Palette'))
 const Settings = lazy(() => import('./components/Settings'))
-const TerminalPanel = lazy(() => import('./components/TerminalPanel'))
-type Panel = 'palette' | 'settings' | 'terminal' | null
+type Panel = 'palette' | 'settings' | null
 type Theme = 'dark' | 'light'
 type IntroMode = 'playing' | 'unavailable' | null
 
@@ -28,7 +27,6 @@ export function App() {
   const [theme, setTheme] = useState<Theme>('dark')
   const [intro, setIntro] = useState<IntroMode>(null)
   const [panel, setPanel] = useState<Panel>(null)
-  const [terminalState, setTerminalState] = useState<'closed' | 'open' | 'minimized'>('closed')
   const [feedback, setFeedback] = useState('')
   const { pathname } = useLocation()
   usePageMotion(intro !== null)
@@ -42,12 +40,8 @@ export function App() {
     writeStorage('portfolio-theme', next)
     setTheme(next)
   }, [])
-  const openTerminal = () => { setTerminalState('open'); setPanel('terminal') }
-  const closeTerminal = () => { setTerminalState('closed'); setPanel(null) }
-  const minimizeTerminal = () => { setTerminalState('minimized'); setPanel(null) }
   const replayIntro = useCallback(() => {
     setPanel(null)
-    setTerminalState('closed')
     setIntro('playing')
   }, [])
 
@@ -87,12 +81,11 @@ export function App() {
     return () => clearTimeout(timer)
   }, [feedback])
 
-  const terminalVisible = terminalState === 'open' && panel === 'terminal'
   return <>
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <Header theme={theme} toggleTheme={toggleTheme} open={setPanel}/>
     <Routes>
-      <Route path="/" element={<Home openTerminal={openTerminal} replayIntro={replayIntro}/>}/>
+      <Route path="/" element={<Home introActive={intro !== null} replayIntro={replayIntro}/>}/>
       <Route path="/projetos/:slug" element={<ProjectPage/>}/>
       <Route path="*" element={<NotFound/>}/>
     </Routes>
@@ -103,17 +96,15 @@ export function App() {
           <Link className="icon-button" to="/#inicio" aria-label="Voltar ao início"><ArrowUp size={19}/></Link></div>
       </div>
     </footer>
-    {terminalState !== 'closed' && !terminalVisible && <button className="terminal-dock button secondary" onClick={openTerminal}><Terminal size={17}/> Retomar terminal</button>}
     {feedback && <div className="toast" role="status">{feedback}</div>}
     {intro === 'playing' && <ToolBoundary onFailure={introUnavailable}>
       <Intro close={finishIntro} unavailable={introUnavailable}/>
     </ToolBoundary>}
     {intro === 'unavailable' && <IntroPreview close={finishIntro}/>}
-    {(panel || terminalState !== 'closed') && <ToolBoundary onFailure={() => { closeTerminal(); setFeedback('A ferramenta está temporariamente indisponível.') }}>
+    {panel && <ToolBoundary onFailure={() => { setPanel(null); setFeedback('A ferramenta está temporariamente indisponível.') }}>
       <Suspense fallback={<div className="toast" role="status">Carregando ferramenta…</div>}>
-        {panel === 'palette' && <Palette close={() => setPanel(null)} theme={toggleTheme} terminal={openTerminal} reboot={replayIntro}/>}
-        {panel === 'settings' && <Settings close={() => setPanel(null)} theme={theme} toggleTheme={toggleTheme} terminal={openTerminal} reboot={replayIntro}/>}
-        {terminalState !== 'closed' && <TerminalPanel visible={terminalVisible} close={closeTerminal} minimize={minimizeTerminal} reboot={replayIntro} toggleTheme={toggleTheme} theme={theme}/>}
+        {panel === 'palette' && <Palette close={() => setPanel(null)} theme={toggleTheme} reboot={replayIntro}/>}
+        {panel === 'settings' && <Settings close={() => setPanel(null)} theme={theme} toggleTheme={toggleTheme} reboot={replayIntro}/>}
       </Suspense>
     </ToolBoundary>}
   </>

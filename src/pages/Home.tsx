@@ -1,15 +1,12 @@
-import { ArrowDown, ArrowUpRight, Mail, Plus, RotateCcw, Terminal } from 'lucide-react'
+import { ArrowDown, Mail, Plus, RotateCcw } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Contact } from '../components/Contact'
 import { GitHubActivity } from '../components/GitHubActivity'
 import { Profile } from '../components/Profile'
 import { ProjectList } from '../components/ProjectList'
-import { projectPath, projects, shotPath } from '../data/projects'
+import { HeroCarousel } from '../components/HeroCarousel'
 
-const heroProject = projects.find(project => project.slug === 'codeatlas')!
-const heroCapture = heroProject.shots[1]
-
-export default function Home({ openTerminal, replayIntro }: { openTerminal: () => void; replayIntro: () => void }) {
+export default function Home({ introActive, replayIntro }: { introActive: boolean; replayIntro: () => void }) {
   return <main id="conteudo" className="home">
     <section className="hero" id="inicio" aria-labelledby="hero-title">
       <div className="shell hero-inner">
@@ -27,21 +24,10 @@ export default function Home({ openTerminal, replayIntro }: { openTerminal: () =
               <li key={icon}><img src={'/media/icons/' + icon + '.svg'} alt="" width="19" height="19"/>{name}</li>)}
           </ul>
         </div>
-        <figure className="hero-work" data-enter="work">
-          <Link to={projectPath(heroProject.slug)} className="hero-work-link" aria-label="Ver estudo de caso do CodeAtlas">
-            <img src={shotPath(heroCapture.file, true)}
-              srcSet={shotPath(heroCapture.file, true) + ' 640w, ' + shotPath(heroCapture.file + '-832') + ' 832w, ' + shotPath(heroCapture.file) + ' 1200w'}
-              sizes="(max-width: 759px) 92vw, (max-width: 1440px) 48vw, 670px"
-              alt={heroCapture.alt} width="640" height="360" fetchPriority="high"/>
-          </Link>
-          <figcaption><span><strong>CodeAtlas</strong> · {heroCapture.label}</span>
-            <Link to={projectPath(heroProject.slug)}>Estudo de caso <ArrowUpRight size={15} aria-hidden="true"/></Link>
-          </figcaption>
-        </figure>
+        <HeroCarousel suspended={introActive}/>
       </div>
       <div className="shell hero-tools">
         <button type="button" onClick={replayIntro}><RotateCcw size={15}/> Ver introdução</button>
-        <button type="button" onClick={openTerminal}><Terminal size={15}/> Abrir terminal</button>
       </div>
     </section>
 

@@ -1,4 +1,4 @@
-import { ArrowDown, ArrowUp, Command, FolderOpen, Hash, RotateCcw, Search, SunMoon, Terminal, X } from 'lucide-react'
+import { ArrowDown, ArrowUp, Command, FolderOpen, Hash, RotateCcw, Search, SunMoon, X } from 'lucide-react'
 import { useId, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { projectPath, projects } from '../data/projects'
@@ -15,8 +15,8 @@ const entries = [
   }))),
 ]
 
-export default function Palette({ close, theme, terminal, reboot }: {
-  close: () => void; theme: () => void; terminal: () => void; reboot: () => void
+export default function Palette({ close, theme, reboot }: {
+  close: () => void; theme: () => void; reboot: () => void
 }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -24,7 +24,6 @@ export default function Palette({ close, theme, terminal, reboot }: {
   const id = useId()
   const actions = [
     { label: 'Alternar tema', group: 'Ação', icon: SunMoon, run: theme, keywords: 'claro escuro' },
-    { label: 'Abrir terminal', group: 'Ação', icon: Terminal, run: terminal, keywords: 'comandos' },
     { label: 'Reproduzir introdução', group: 'Ação', icon: RotateCcw, run: reboot, keywords: 'reboot entrada' },
   ]
   const all = query.trim() ? [...entries.map(({ to, ...entry }) => ({ ...entry, run: () => navigate(to) })), ...actions]
