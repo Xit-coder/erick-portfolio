@@ -1,46 +1,89 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Check, LockKeyhole, TerminalSquare, X } from 'lucide-react'
 import { Dialog } from './Dialog'
 
 const boot = ['Initializing system...', 'Loading interface modules...', 'Establishing secure connection...', 'Connection established.']
+const phases = ['Inicialização', 'Verificação', 'Acesso'] as const
+const announcements = ['Inicializando o ambiente.', 'Verificando a sessão simulada.', 'Acesso concedido. Bem-vindo ao portfólio de Erick Hatano.']
+const verifyAt = 2.04
+const grantAt = 3.82
+const releaseAt = 4.99
+const duration = 5.55
 
 export default function Intro({ close, unavailable }: {
   close: () => void; unavailable: () => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
+  const [phase, setPhase] = useState(0)
+
   useEffect(() => {
     let disposed = false
     let revert: (() => void) | undefined
     let watchdog: number | undefined
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
     const loadTimeout = window.setTimeout(() => { disposed = true; unavailable() }, 1800)
+
     import('gsap').then(({ gsap }) => {
       const current = stage.current
       if (disposed || !current) return
       clearTimeout(loadTimeout)
-      watchdog = window.setTimeout(unavailable, 5850)
-      const distance = motion.matches ? 0 : 1
+      watchdog = window.setTimeout(unavailable, (duration + .65) * 1000)
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+      const offset = reduced ? 0 : 15
+
       const context = gsap.context(() => {
         const timeline = gsap.timeline({ onComplete: close, defaults: { ease: 'power2.out' } })
         function type(node: HTMLElement, value: string, duration: number, at: number) {
-          const counter = { count: 0 }
-          timeline.to(counter, { count: value.length, duration, ease: 'none',
-            onUpdate: () => { node.textContent = value.slice(0, Math.round(counter.count)) } }, at)
+          const cursor = { length: 0 }
+          timeline.to(cursor, {
+            length: value.length, duration, ease: 'none',
+            onUpdate: () => { node.textContent = value.slice(0, Math.round(cursor.length)) },
+          }, at)
         }
-        current.querySelectorAll<HTMLElement>('[data-boot]').forEach((line, i) => type(line, boot[i], .34, .22 + i * .39))
-        if (distance) timeline.fromTo('.intro-progress i', { scaleX: 0 }, { scaleX: 1, duration: 2.04 }, 0)
-        timeline.to('.intro-boot', { autoAlpha: 0, y: -10 * distance, duration: .22 }, 2.18)
-          .fromTo('.intro-auth', { y: 10 * distance }, { autoAlpha: 1, y: 0, duration: .27 }, 2.28)
-        type(current.querySelector<HTMLElement>('[data-user]')!, 'visitor', .33, 2.48)
-        type(current.querySelector<HTMLElement>('[data-pass]')!, '••••••••••••', .47, 2.87)
-        timeline.to('.intro-authenticating', { autoAlpha: 1, duration: .18 }, 3.38)
-          .to('.intro-auth', { autoAlpha: 0, y: -8 * distance, duration: .25 }, 3.88)
-          .fromTo('.intro-success', { y: 10 * distance }, { autoAlpha: 1, y: 0, duration: .25 }, 4.03)
-          .to(current, { opacity: 0, scale: 1 + .03 * distance, duration: .32 }, 4.85)
-          .to(current.closest('dialog'), { opacity: 0, duration: .31 }, 5.00)
+
+        timeline.fromTo('.intro-content', { opacity: .55 }, { opacity: 1, duration: .28 }, 0)
+        if (!reduced) {
+          timeline.fromTo('.intro-monogram span', { opacity: 0, y: 42 }, {
+            opacity: 1, y: 0, duration: .76, stagger: .085, ease: 'expo.out',
+          }, .08)
+            .fromTo('.intro-tracks', { opacity: .2, scale: .94 }, { opacity: 1, scale: 1, duration: .7 }, 0)
+            .fromTo('.intro-orbit', { rotation: -64 }, { rotation: 36, duration: 2.08, ease: 'power2.inOut' }, 0)
+            .to('.intro-orbit', { rotation: 147, duration: 1.68, ease: 'power2.inOut' }, 2.2)
+            .to('.intro-orbit', { rotation: 180, duration: .63, ease: 'expo.out' }, 4.0)
+
+          const stops = [0, verifyAt, grantAt, releaseAt]
+          current.querySelectorAll('.intro-step-fill').forEach((fill, index) =>
+            timeline.to(fill, { scaleX: 1, duration: stops[index + 1] - stops[index], ease: 'none' }, stops[index]),
+          )
+        }
+
+        current.querySelectorAll<HTMLElement>('[data-boot]').forEach((line, index) =>
+          type(line, boot[index], .28, .3 + index * .34),
+        )
+
+        timeline.to('.intro-boot', { autoAlpha: 0, y: -offset, duration: .2 }, 1.98)
+          .call(() => setPhase(1), [], verifyAt)
+          .fromTo('.intro-auth', { y: offset }, { autoAlpha: 1, y: 0, duration: .28 }, 2.09)
+
+        type(current.querySelector<HTMLElement>('[data-user]')!, 'visitor', .32, 2.41)
+        type(current.querySelector<HTMLElement>('[data-pass]')!, '••••••••••••', .38, 2.74)
+
+        timeline.to('.intro-authenticating', { autoAlpha: 1, duration: .16 }, 3.13)
+          .to('.intro-auth', { autoAlpha: 0, y: -offset, duration: .2 }, 3.75)
+          .call(() => setPhase(2), [], grantAt)
+          .fromTo('.intro-success', { y: offset }, { autoAlpha: 1, y: 0, duration: .28 }, 3.91)
+          .fromTo('.intro-name', { opacity: 0, y: offset }, { opacity: 1, y: 0, duration: .42 }, 4.05)
+          .to('.intro-content', { opacity: 0, duration: .25 }, releaseAt)
+
+        if (reduced) {
+          timeline.to('.intro-curtain', { opacity: 0, duration: .32 }, duration - .32)
+        } else {
+          timeline.to('.intro-curtain-top', { yPercent: -101, duration: .45, ease: 'power3.inOut' }, duration - .45)
+            .to('.intro-curtain-bottom', { yPercent: 101, duration: .45, ease: 'power3.inOut' }, '<')
+        }
       }, current)
       revert = () => context.revert()
     }).catch(() => { if (!disposed) unavailable() })
+
     return () => {
       disposed = true
       clearTimeout(loadTimeout)
@@ -48,45 +91,80 @@ export default function Intro({ close, unavailable }: {
       revert?.()
     }
   }, [close, unavailable])
+
   return <Dialog label="Introdução do portfólio" className="intro-dialog" onClose={close}>
-    <p className="sr-only">Sequência ilustrativa de entrada. O portfólio está disponível ao pular ou ao final da introdução.</p>
-    <div className="intro-stage" ref={stage} aria-hidden="true">
-      <div className="intro-window">
-        <header><TerminalSquare size={17}/> EH SYSTEMS <span>SESSION / 01</span></header>
-        <div className="intro-window-body">
-          <div className="intro-boot"><h2>EH SYSTEMS<span className="cursor"/></h2>
-            <p>Developer Environment v2.0</p>
-            <ul>{boot.map(line => <li key={line}><span>›</span> <b data-boot/></li>)}</ul>
+    <p className="sr-only">Introdução do EH Systems. Use o botão Pular introdução ou pressione Escape para voltar ao portfólio.</p>
+    <p className="sr-only" role="status">{announcements[phase]}</p>
+    <div className="intro-canvas" ref={stage} data-phase={phase} aria-hidden="true">
+      <div className="intro-curtain intro-curtain-top"/>
+      <div className="intro-curtain intro-curtain-bottom"/>
+      <div className="intro-content">
+        <div className="intro-topline">
+          <span className="intro-brand"><TerminalSquare size={18}/> EH SYSTEMS</span>
+          <span className="intro-mode"><i/> Introdução do portfólio</span>
+        </div>
+
+        <div className="intro-scenes">
+          <div className="intro-emblem">
+            <div className="intro-tracks">
+              <div className="intro-orbit"/>
+              <div className="intro-track-center"/>
+              <div className="intro-monogram"><span>E</span><span>H</span></div>
+            </div>
           </div>
-          <div className="intro-auth"><LockKeyhole size={22}/><h2>RESTRICTED ENVIRONMENT</h2>
-            <p>USERNAME <b data-user/></p><p>PASSWORD <b data-pass/></p>
-            <strong className="intro-authenticating">[ AUTHENTICATING ]</strong>
-          </div>
-          <div className="intro-success"><Check size={32}/><p>IDENTITY VERIFIED</p>
-            <h2>ACCESS GRANTED</h2><p>Welcome to the developer workspace.</p>
+
+          <div className="intro-acts">
+            <section className="intro-act intro-boot">
+              <p className="intro-kicker">Developer Environment v2.0</p>
+              <h2>Inicializando<br/> ambiente<span>.</span></h2>
+              <ul className="intro-log">
+                {boot.map(line => <li key={line}><span>›</span> <b data-boot/></li>)}
+              </ul>
+            </section>
+
+            <section className="intro-act intro-auth">
+              <p className="intro-kicker"><LockKeyhole size={14}/> Sessão simulada</p>
+              <h2>Verificando<br/> acesso<span>.</span></h2>
+              <dl className="intro-credentials">
+                <div><dt>USERNAME</dt><dd data-user/></div>
+                <div><dt>PASSWORD</dt><dd data-pass/></div>
+              </dl>
+              <strong className="intro-authenticating">[ AUTHENTICATING ]</strong>
+            </section>
+
+            <section className="intro-act intro-success">
+              <p className="intro-kicker"><Check size={16}/> ACCESS GRANTED</p>
+              <h2 className="intro-name">Erick Hatano<span>.</span></h2>
+              <p className="intro-welcome">Bem-vindo ao meu portfólio.</p>
+            </section>
           </div>
         </div>
-        <div className="intro-progress"><i/></div>
+
+        <ol className="intro-steps">
+          {phases.map((label, index) =>
+            <li key={label} data-current={index === phase} data-complete={index < phase}>
+              <span className="intro-step-track"><i className="intro-step-fill"/></span>
+              <span>{label}</span>
+            </li>,
+          )}
+        </ol>
       </div>
     </div>
-    <button className="intro-skip" onClick={close} autoFocus>Pular introdução <ArrowRight size={16}/></button>
+    <button className="intro-skip" type="button" onClick={close} autoFocus>
+      Pular introdução <ArrowRight size={16} aria-hidden="true"/> <kbd aria-hidden="true">Esc</kbd>
+    </button>
   </Dialog>
 }
-
 
 export function IntroPreview({ close }: { close: () => void }) {
   return <Dialog label="Introdução do portfólio" className="tool-dialog intro-preview" onClose={close}>
     <div className="tool-heading"><TerminalSquare size={19}/><h2>EH SYSTEMS</h2>
-      <button className="icon-button" aria-label="Fechar introdução" onClick={close} autoFocus><X size={20}/></button>
+      <button className="icon-button" type="button" aria-label="Fechar introdução" onClick={close} autoFocus><X size={20}/></button>
     </div>
     <div className="intro-preview-content">
-      <p>A animação não carregou. Veja a versão estática da abertura.</p>
-      <ol>
-        <li><strong>Inicialização</strong><span>Developer Environment v2.0</span></li>
-        <li><strong>Autenticação simulada</strong><span>USERNAME visitor · PASSWORD ••••••••••••</span></li>
-        <li><strong>Acesso concedido</strong><span>Welcome to the developer workspace.</span></li>
-      </ol>
-      <button className="button primary" onClick={close}>Voltar ao portfólio</button>
+      <p>A animação não carregou. Aqui estão as etapas da abertura.</p>
+      <ol>{phases.map((label, index) => <li key={label}><strong>{label}</strong><span>{announcements[index]}</span></li>)}</ol>
+      <button className="button primary" type="button" onClick={close}>Voltar ao portfólio</button>
     </div>
   </Dialog>
 }

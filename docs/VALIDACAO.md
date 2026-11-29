@@ -66,3 +66,7 @@ A revisão substituiu a imagem ilustrativa pelo painel do CodeAtlas, reorganizou
 O build passou com 4 testes Vitest e 21 Playwright, incluindo oito larguras de 320 a 2560 px, entrada sem bloqueio, revelação na rolagem, teclado, movimento reduzido, axe nos dois temas, rotas, galerias e imagens. [Desktop](evidencias/redesign-referencia-desktop.webp) · [Mobile](evidencias/redesign-referencia-mobile.webp)
 
 Lighthouse no build local com metadados de produção. Desempenho de 96 no mobile e 100 no desktop. Acessibilidade, boas práticas e SEO em 100 nos dois perfis.
+
+## Introdução do EH Systems
+
+A sequência opcional dura 5,55 segundos. O monograma e o progresso acompanham as três fases. O acesso concedido revela o nome de Erick Hatano e a saída abre o campo de visão em duas cortinas. Os testes cobrem os três estados, movimento reduzido, botão de pular, Escape, retorno de foco e a versão estática quando o GSAP falha. [Cenas no desktop](evidencias/intro-cinematica-desktop.webp) · [Inicialização no mobile](evidencias/intro-cinematica-mobile.webp)

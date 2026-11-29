@@ -19,7 +19,7 @@ Plus Jakarta Sans e IBM Plex Sans formam a tipografia da interface. JetBrains Mo
 
 ## Animação e ferramentas
 
-`Intro.tsx` usa uma timeline do GSAP para digitação, validação e revelação. A sequência leva aproximadamente 5,3 segundos. Há um limite de 1,8 segundo para carregar o GSAP e um temporizador de segurança de 5,85 segundos após a inicialização da timeline. O diálogo nativo mantém o foco no botão de pular. Escape também fecha a abertura. A autenticação é cenográfica e suas credenciais são texto decorativo.
+`Intro.tsx` coordena inicialização, verificação e acesso em uma timeline do GSAP de 5,55 segundos. O monograma acompanha as fases, a interface anuncia cada etapa e duas cortinas revelam a página no fim da sequência. Os estilos ficam em `src/styles/intro.css`. Há um limite de 1,8 segundo para carregar o GSAP e um temporizador de segurança de 6,2 segundos após o início da timeline. O diálogo nativo mantém o foco no botão Pular introdução. Escape também fecha a abertura. A autenticação é cenográfica e suas credenciais são texto decorativo.
 
 A página abre sem diálogo. A entrada em CSS anima título, descrição e visual em cerca de meio segundo, com navegação disponível desde o primeiro instante. Na rolagem, `navigation.ts` usa Intersection Observer e Web Animations para revelar grupos com movimento pequeno. A preferência de movimento reduzido desativa essas transições. O botão Ver introdução, as configurações, o rodapé, o menu de comandos e `reboot` mantêm a sequência cinematográfica opcional. Quando solicitada com movimento reduzido, usa texto e opacidade. Se o GSAP não carregar, o diálogo oferece uma versão estática e permite voltar ao conteúdo.
 
