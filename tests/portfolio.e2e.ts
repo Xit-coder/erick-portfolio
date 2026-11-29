@@ -10,6 +10,27 @@ async function screenshot(page: Page, name: string, fullPage = false) {
   if (evidence) await page.screenshot({ path: evidence + '/' + name + '.png', fullPage, animations: 'disabled' })
 }
 
+test.beforeEach(async ({ page }, info) => {
+  if (info.title !== 'abre a introdução automaticamente uma vez por sessão') {
+    await page.addInitScript(() => {
+      try { sessionStorage.setItem('portfolio-intro-seen-v3', '1') } catch {}
+    })
+  }
+})
+
+test('abre a introdução automaticamente uma vez por sessão', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.goto('/#inicio')
+  const intro = page.getByRole('dialog', { name: 'Introdução do portfólio' })
+  await expect(intro).toBeVisible()
+  await expect(intro.locator('.intro-tech-chip')).toHaveCount(10)
+  await intro.getByRole('button', { name: 'Pular introdução' }).click()
+  await expect(intro).toHaveCount(0)
+  await page.reload()
+  await expect(page.getByRole('heading', { name: 'Erick Hatano', level: 1 })).toBeVisible()
+  await expect(intro).toHaveCount(0)
+})
+
 test('a home abre sem bloqueio e a introdução completa pode ser acionada no desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })

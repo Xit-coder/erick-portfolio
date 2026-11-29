@@ -4,7 +4,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Brand, Header } from './components/Header'
 import Intro, { IntroPreview } from './components/Intro'
 import { pageMetadata } from './data/seo'
-import { readStorage, writeStorage } from './lib/browser'
+import { prefersReducedMotion, readStorage, writeStorage } from './lib/browser'
 import { usePageMotion } from './lib/navigation'
 import Home from './pages/Home'
 import { ProjectPage } from './pages/Project'
@@ -38,7 +38,7 @@ export function App() {
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
     document.documentElement.dataset.theme = next
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f8f7fa' : '#09090d')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f8f7fa' : '#0a0713')
     writeStorage('portfolio-theme', next)
     setTheme(next)
   }, [])
@@ -51,6 +51,16 @@ export function App() {
     setIntro('playing')
   }, [])
 
+  useEffect(() => {
+    if (window.location.pathname !== '/' || (window.location.hash && window.location.hash !== '#inicio') || prefersReducedMotion()) return
+    try {
+      if (sessionStorage.getItem('portfolio-intro-seen-v3')) return
+      sessionStorage.setItem('portfolio-intro-seen-v3', '1')
+      setIntro('playing')
+    } catch {
+      // Storage unavailable: keep the home usable and the replay button available.
+    }
+  }, [])
   useEffect(() => {
     const stored = readStorage('portfolio-theme')
     setTheme(stored === 'light' ? 'light' : 'dark')

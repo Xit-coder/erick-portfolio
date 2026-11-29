@@ -3,6 +3,12 @@ import { ArrowRight, Check, LockKeyhole, TerminalSquare, X } from 'lucide-react'
 import { Dialog } from './Dialog'
 
 const boot = ['Initializing system...', 'Loading interface modules...', 'Establishing secure connection...', 'Connection established.']
+const technologies = [
+  ['html5', 'HTML5'], ['css', 'CSS3'], ['javascript', 'JavaScript'],
+  ['openjdk', 'Java'], ['python', 'Python'], ['react', 'React'],
+  ['postgresql', 'PostgreSQL'], ['typescript', 'TypeScript'],
+  ['springboot', 'Spring Boot'], ['nodedotjs', 'Node.js'],
+] as const
 const phases = ['Inicialização', 'Verificação', 'Acesso'] as const
 const announcements = ['Inicializando o ambiente.', 'Verificando a sessão simulada.', 'Acesso concedido. Bem-vindo ao portfólio de Erick Hatano.']
 const verifyAt = 2.04
@@ -49,6 +55,26 @@ export default function Intro({ close, unavailable }: {
             .fromTo('.intro-orbit', { rotation: -64 }, { rotation: 36, duration: 2.08, ease: 'power2.inOut' }, 0)
             .to('.intro-orbit', { rotation: 147, duration: 1.68, ease: 'power2.inOut' }, 2.2)
             .to('.intro-orbit', { rotation: 180, duration: .63, ease: 'expo.out' }, 4.0)
+
+          const chips = Array.from(current.querySelectorAll<HTMLElement>('.intro-tech-chip'))
+          const radiusX = current.clientWidth * .42
+          const radiusY = current.clientHeight * .37
+          const vector = (index: number) => {
+            const angle = (index / chips.length) * Math.PI * 2 - Math.PI / 2
+            return { x: Math.cos(angle) * radiusX, y: Math.sin(angle) * radiusY }
+          }
+          chips.forEach((chip, index) => {
+            const { x, y } = vector(index)
+            timeline.fromTo(chip, { x: 0, y: 0, scale: .18, opacity: 0 }, {
+              x, y, scale: 1, opacity: .76, duration: .85, ease: 'expo.out',
+            }, .08 + index * .035)
+              .to(chip, { x: x * .82, y: y * .82, duration: 2.7, ease: 'sine.inOut' }, 1.05)
+              .to(chip, { x: x * .18, y: y * .18, scale: .58, opacity: .95, duration: .42, ease: 'power3.in' }, 4.02)
+              .to(chip, { x: x * 2.45, y: y * 2.45, rotation: index % 2 ? 34 : -34, scale: 1.35, opacity: 0, duration: .67, ease: 'expo.out' }, 4.44)
+          })
+          timeline.fromTo('.intro-shockwave', { scale: .06, opacity: 0 }, {
+            scale: 1, opacity: .72, duration: .22, ease: 'power2.out',
+          }, 4.3).to('.intro-shockwave', { scale: 4, opacity: 0, duration: .6, ease: 'expo.out' }, 4.52)
 
           const stops = [0, verifyAt, grantAt, releaseAt]
           current.querySelectorAll('.intro-step-fill').forEach((fill, index) =>
@@ -98,6 +124,13 @@ export default function Intro({ close, unavailable }: {
     <div className="intro-canvas" ref={stage} data-phase={phase} aria-hidden="true">
       <div className="intro-curtain intro-curtain-top"/>
       <div className="intro-curtain intro-curtain-bottom"/>
+      <div className="intro-tech-field" aria-hidden="true">
+        <div className="intro-shockwave"/>
+        {technologies.map(([icon, name]) => <div className="intro-tech-chip" key={icon}>
+          <img src={'/media/icons/' + icon + '.svg'} alt="" width="34" height="34"/>
+          <span>{name}</span>
+        </div>)}
+      </div>
       <div className="intro-content">
         <div className="intro-topline">
           <span className="intro-brand"><TerminalSquare size={18}/> EH SYSTEMS</span>

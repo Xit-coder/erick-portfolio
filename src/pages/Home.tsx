@@ -14,6 +14,7 @@ export default function Home({ openTerminal, replayIntro }: { openTerminal: () =
     <section className="hero" id="inicio" aria-labelledby="hero-title">
       <div className="shell hero-inner">
         <div className="hero-text">
+          <p className="hero-kicker" data-enter="kicker"><span/> DESENVOLVIMENTO FULL STACK · PORTFÓLIO</p>
           <h1 id="hero-title" data-enter="title">Erick <span>Hatano</span></h1>
           <p className="hero-lead" data-enter="lead">Desenvolvo sistemas web<br className="wide-only"/> e automações.</p>
           <p className="hero-description" data-enter="description">Estudo Tecnologia da Informação e trabalho da interface à API, com prática em catálogos, painéis e integrações.</p>
@@ -21,6 +22,10 @@ export default function Home({ openTerminal, replayIntro }: { openTerminal: () =
             <Link className="button primary" to="/#projetos">Ver projetos <ArrowDown size={17}/></Link>
             <Link className="button secondary" to="/#contato">Entrar em contato <Mail size={16}/></Link>
           </div>
+          <ul className="hero-stack" data-enter="stack" aria-label="Principais tecnologias">
+            {([['openjdk', 'Java'], ['python', 'Python'], ['react', 'React'], ['postgresql', 'PostgreSQL'], ['typescript', 'TypeScript']] as const).map(([icon, name]) =>
+              <li key={icon}><img src={'/media/icons/' + icon + '.svg'} alt="" width="19" height="19"/>{name}</li>)}
+          </ul>
         </div>
         <figure className="hero-work" data-enter="work">
           <Link to={projectPath(heroProject.slug)} className="hero-work-link" aria-label="Ver estudo de caso do CodeAtlas">
