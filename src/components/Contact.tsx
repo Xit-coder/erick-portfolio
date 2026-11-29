@@ -39,7 +39,7 @@ export function Contact() {
   return <section className="contact-section section" id="contato">
     <div className="shell contact-grid">
       <div data-reveal>
-        <h2>Contato</h2>
+        <h2 className="section-title">Contato</h2>
         <div className="contact-links">
           <a href={profile.github} target="_blank" rel="noreferrer"><Github size={19}/> GitHub <ArrowUpRight size={16}/></a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19}/> LinkedIn <ArrowUpRight size={16}/></a>

@@ -7,43 +7,50 @@ const categories = [...new Set(projects.map(project => project.category))]
 const techs = [...new Set(projects.flatMap(project => project.stack))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 const statuses = [...new Set(projects.map(project => project.status))]
 
-export function ProjectCard({ project, compact = false }: { project: Project; compact?: boolean }) {
+export function ProjectCard({ project }: { project: Project }) {
   const shot = project.shots[0]
-  return <article data-reveal className={'project-card project-' + project.slug + (compact ? ' compact' : '')}>
-    <Link to={projectPath(project.slug)} className="project-link" aria-label={'Ver projeto ' + project.name}>
-      {shot && <div className="card-visual">
-        <img src={shotPath(shot.file, true)} srcSet={shotPath(shot.file, true) + ' 640w, ' + shotPath(shot.file) + ' 1200w'}
-          sizes={compact ? '(max-width: 560px) 90vw, (max-width: 760px) 45vw, 420px'
-            : '(max-width: 560px) 90vw, (max-width: 1500px) 46vw, 740px'}
-          alt={shot.alt} loading="lazy" decoding="async" width="640" height="360"/>
-      </div>}
-      <div className="card-content">
-        <div className="card-meta"><span>{project.category}</span><span>{project.status}</span></div>
-        <h3>{project.name}</h3><p>{project.summary}</p>
-        {!compact && <div className="tags">{project.stack.slice(0, 3).map(tech => <span key={tech}>{tech}</span>)}</div>}
-        <span className="card-arrow" aria-hidden="true"><ArrowUpRight size={20}/></span>
-      </div>
+  return <article data-reveal className="related-project">
+    <Link to={projectPath(project.slug)} aria-label={'Ver projeto ' + project.name}>
+      {shot && <img src={shotPath(shot.file, true)} alt={shot.alt} loading="lazy" decoding="async" width="640" height="360"/>}
+      <div><h3>{project.name}</h3><ArrowUpRight size={17} aria-hidden="true"/></div>
     </Link>
   </article>
+}
+
+function ShowcaseProject({ project, sizes }: { project: Project; sizes: string }) {
+  const shot = project.shots[0]
+  return <Link className="case-link" to={projectPath(project.slug)} aria-label={'Ver projeto ' + project.name}>
+    {shot && <div className="case-image">
+      <img src={shotPath(shot.file, true)}
+        srcSet={shotPath(shot.file, true) + ' 640w, ' + shotPath(shot.file) + ' 1200w'}
+        sizes={sizes} alt={shot.alt} loading="lazy" fetchPriority="low" decoding="async" width="640" height="360"/>
+    </div>}
+    <div className="case-body">
+      <div className="case-title"><h3>{project.name}</h3><ArrowUpRight size={19} aria-hidden="true"/></div>
+      <p>{project.summary}</p>
+      <ul className="case-stack" aria-label="Tecnologias">
+        {project.stack.slice(0, 3).map(tech => <li key={tech}>{tech}</li>)}
+      </ul>
+    </div>
+  </Link>
 }
 
 export function ProjectList() {
   const [category, setCategory] = useState('')
   const [technology, setTechnology] = useState('')
   const [status, setStatus] = useState('')
-  const [previewSlug, setPreviewSlug] = useState(projects[0]?.slug)
   const filtered = filterProjects(projects, category, technology, status)
-  const preview = filtered.find(project => project.slug === previewSlug) ?? filtered[0]
-  const previewShot = preview?.shots[0]
+  const curated = filtered.length === projects.length
   const clear = () => { setCategory(''); setTechnology(''); setStatus('') }
   return <>
-    <div className="project-heading">
-      <h2 id="project-title">Projetos</h2>
+    <div className="project-heading" data-reveal>
+      <h2 id="project-title" className="section-title">Projetos em destaque</h2>
       <details className="project-filters">
         <summary><SlidersHorizontal size={16} aria-hidden="true"/> Filtrar projetos</summary>
         <div className="filters">
           <div className="filter-categories" role="group" aria-label="Filtrar por categoria">
-            {['', ...categories].map(item => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)}>{item || 'Todos'}</button>)}
+            {['', ...categories].map(item => <button type="button" key={item} aria-pressed={category === item}
+              onClick={() => setCategory(item)}>{item || 'Todos'}</button>)}
           </div>
           <div className="filter-selects">
             <select aria-label="Filtrar por tecnologia" value={technology} onChange={event => setTechnology(event.target.value)}>
@@ -57,31 +64,12 @@ export function ProjectList() {
       </details>
     </div>
     <p className="sr-only" role="status">{filtered.length} projetos encontrados</p>
-    {preview ? <div className="project-browser">
-      {previewShot && <Link to={projectPath(preview.slug)} className="project-preview"
-        aria-label={'Abrir projeto ' + preview.name + ' pela prévia'}>
-        <img key={previewShot.file} src={shotPath(previewShot.file, true)}
-          srcSet={shotPath(previewShot.file, true) + ' 640w, ' + shotPath(previewShot.file) + ' 1200w'}
-          sizes="(min-width: 1300px) 620px, 51vw" alt={previewShot.alt}
-          width="640" height="360" loading="lazy" decoding="async"/>
-        <span className="project-preview-caption">
-          <span>{previewShot.label}</span>
-          <ArrowUpRight size={18} aria-hidden="true"/>
-        </span>
-      </Link>}
-      <ul className="project-directory" aria-label="Projetos em destaque">
-        {filtered.map(project => <li key={project.slug}>
-          <Link to={projectPath(project.slug)} className="project-row"
-            data-preview={preview.slug === project.slug}
-            onPointerEnter={event => { if (event.pointerType === 'mouse') setPreviewSlug(project.slug) }}
-            onFocus={() => setPreviewSlug(project.slug)}
-            aria-label={'Ver projeto ' + project.name}>
-            {project.shots[0] && <img src={shotPath(project.shots[0].file, true)} alt="" loading="lazy" decoding="async" width="128" height="72"/>}
-            <div className="project-row-copy"><h3>{project.name}</h3><p>{project.summary}</p></div>
-            <ArrowUpRight size={19} aria-hidden="true"/>
-          </Link>
-        </li>)}
-      </ul>
-    </div> : <div className="empty"><p>Nenhum projeto corresponde aos filtros.</p><button className="button secondary" onClick={clear}>Limpar filtros</button></div>}
+    {filtered.length ? <ul className="project-showcase" data-curated={curated} aria-label="Projetos em destaque">
+      {filtered.map((project, index) => <li key={project.slug} data-reveal>
+        <ShowcaseProject project={project} sizes={curated && (index === 1 || index === 2)
+          ? '(max-width: 759px) 90vw, (max-width: 1040px) 44vw, 248px'
+          : '(max-width: 759px) 90vw, (max-width: 1440px) 50vw, 670px'}/>
+      </li>)}
+    </ul> : <div className="empty"><p>Nenhum projeto corresponde aos filtros.</p><button className="button secondary" onClick={clear}>Limpar filtros</button></div>}
   </>
 }

@@ -51,7 +51,7 @@ export function Header({ theme, toggleTheme, open }: {
     return () => window.removeEventListener('keydown', close)
   }, [menu])
   const selected = pathname === '/' ? active : 'projetos'
-  return <header className="header" data-hero>
+  return <header className="header">
     <div className="shell header-inner">
       <Brand/>
       <nav id="primary-navigation" aria-label="Navegação principal" className={menu ? 'nav-open' : ''}>

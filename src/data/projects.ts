@@ -3,7 +3,7 @@ export type Project = {
   slug: string; name: string; category: string; status: string; summary: string
   overview: string; problem: string; solution: string; architecture: string
   challenge: string; lesson: string; stack: string[]; features: string[]; shots: Shot[]
-  repository?: string; demo?: string; note: string
+  repository?: string; demo?: string; role?: string; note: string
 }
 
 export const projects: Project[] = [
@@ -23,6 +23,7 @@ export const projects: Project[] = [
       { file: 'verta-catalog', label: 'Catálogo', alt: 'Catálogo do VÉRTA com filtros e soluções cadastradas' },
       { file: 'verta-dashboard', label: 'Painel de startup', alt: 'Painel da startup de demonstração no VÉRTA' },
     ],
+    role: 'Catálogo, autenticação e integração entre interface e API.',
     note: 'Capturas do ambiente local com dados de demonstração. Código em repositório privado.',
   },
   {
@@ -34,11 +35,14 @@ export const projects: Project[] = [
     architecture: 'Interface React e TypeScript, API REST em Node.js e persistência PostgreSQL no Neon, com publicação em Cloudflare Pages e Render.',
     challenge: 'Manter redirecionamentos confiáveis, proteger os recursos de cada conta e registrar acessos sem prejudicar a experiência.',
     lesson: 'Testar redirecionamentos, persistência e integrações separadamente facilita a evolução da plataforma.',
-    stack: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Neon', 'Render', 'Cloudflare'],
+    stack: ['React', 'TypeScript', 'Node.js', 'PostgreSQL', 'Neon', 'Render', 'Cloudflare', 'Express', 'Drizzle ORM', 'Vite'],
     features: ['Encurtamento e personalização de URLs', 'Estatísticas de acessos', 'QR Codes e pastas', 'Monitoramento de destinos e contingência'],
-    shots: [],
+    shots: [
+      { file: 'linkflow-home', label: 'Página inicial', alt: 'Página inicial real do LinkFlow com o formulário de encurtamento' },
+      { file: 'linkflow-analytics', label: 'Estatísticas', alt: 'Painel do LinkFlow com estatísticas e dados de uma campanha de teste' },
+    ],
     demo: 'https://linkflow-ecl.pages.dev',
-    note: 'Projeto publicado e em evolução. Capturas serão adicionadas quando estiverem disponíveis.',
+    note: 'Projeto publicado e em evolução. Capturas de verificação do projeto, com dados de teste no painel. Código em repositório privado.',
   },
   {
     slug: 'codeatlas', name: 'CodeAtlas', category: 'Ferramentas', status: 'Em desenvolvimento',
@@ -57,6 +61,7 @@ export const projects: Project[] = [
     ],
     repository: 'https://github.com/Xit-coder/Code-Atlas',
     demo: 'https://codeatlas.erickhatano.workers.dev',
+    role: 'Inspeção de repositórios e publicação da API.',
     note: 'Fase 0 publicada. Grafos, análise de símbolos e orquestração de ambientes estão pendentes.',
   },
   {
@@ -91,6 +96,7 @@ export const projects: Project[] = [
       { file: 'colombia-quiz', label: 'Questionário', alt: 'Interface de questionário da revista Colombia Unveiled' },
     ],
     demo: 'https://colombia-unveiled.onrender.com',
+    role: 'Desenvolvimento da revista em grupo.',
     note: 'Capturas da revista e do questionário. Código em repositório privado.',
   },
 ]

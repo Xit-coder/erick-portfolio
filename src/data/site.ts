@@ -7,11 +7,10 @@ export const profile = {
   email: import.meta.env.VITE_CONTACT_EMAIL?.trim() || '',
 }
 export const sections = [
-  ['inicio', 'Início'], ['sobre', 'Sobre mim'], ['projetos', 'Projetos'],
+  ['inicio', 'Início'], ['projetos', 'Projetos'], ['sobre', 'Sobre mim'],
   ['tecnologias', 'Tecnologias'], ['experiencia', 'Experiência'], ['contato', 'Contato'],
 ] as const
 export const lab = [
-  { name: 'LinkFlow', description: 'Encurtador de links com gerenciamento de destinos.', status: 'Planejado' },
   { name: 'Bot de Telegram', description: 'Automação de comandos e notificações em conversas.', status: 'Planejado' },
   { name: 'Dashboard financeiro', description: 'Visão de receitas, despesas e evolução do saldo.', status: 'Planejado' },
   { name: 'Gerenciamento de estoque', description: 'Controle de entradas, saídas e disponibilidade.', status: 'Planejado' },

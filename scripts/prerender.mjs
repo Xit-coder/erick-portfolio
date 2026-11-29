@@ -34,7 +34,7 @@ for (const route of routes) {
     sitemap.push(canonical)
     tags.push('<link rel="canonical" href="' + escape(canonical) + '">', attr('property', 'og:url', canonical))
   } else tags.push(attr('name', 'robots', 'noindex, nofollow'))
-  if (route === '/') tags.push('<link rel="preload" as="font" href="/fonts/space-grotesk.woff2" type="font/woff2" crossorigin>')
+  if (route === '/') tags.push('<link rel="preload" as="font" href="/fonts/plus-jakarta-sans.woff2" type="font/woff2" crossorigin>')
   const target = join('dist', route === '/404.html' ? '404.html' : route, route === '/404.html' ? '' : 'index.html')
   await mkdir(dirname(target), { recursive: true })
   await writeFile(target, input.replace('<!--metadata-->', () => tags.join('\n    ')).replace('<!--app-->', () => render(route)))

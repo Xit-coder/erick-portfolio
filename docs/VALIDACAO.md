@@ -58,3 +58,11 @@ A home reúne os quatro projetos em barras com links diretos. Filtros, atividade
 ## Composição visual e prévia de projetos
 
 A abertura da home usa uma nova imagem ilustrativa de estúdio, com trecho real do CodeAtlas no notebook. A galeria de projetos atualiza a captura no desktop com foco ou passagem do mouse sobre as barras. No mobile, cada barra mostra sua miniatura e abre a página correspondente. Os testes Playwright cobrem foco, mouse, filtros, navegação, responsividade e a introdução com movimento reduzido. [Desktop](evidencias/home-galeria-desktop.webp) · [Mobile](evidencias/home-galeria-mobile.webp)
+
+## Redesign com a referência visual
+
+A revisão substituiu a imagem ilustrativa pelo painel do CodeAtlas, reorganizou a vitrine com VÉRTA em destaque e integrou o LinkFlow ao catálogo. O LinkFlow foi conferido no commit `90f75ce`. O painel da galeria usa uma captura de testes com dados de demonstração. A URL pública da demo respondeu HTTP 200.
+
+O build passou com 4 testes Vitest e 21 Playwright, incluindo oito larguras de 320 a 2560 px, entrada sem bloqueio, revelação na rolagem, teclado, movimento reduzido, axe nos dois temas, rotas, galerias e imagens. [Desktop](evidencias/redesign-referencia-desktop.webp) · [Mobile](evidencias/redesign-referencia-mobile.webp)
+
+Lighthouse no build local com metadados de produção. Desempenho de 96 no mobile e 100 no desktop. Acessibilidade, boas práticas e SEO em 100 nos dois perfis.

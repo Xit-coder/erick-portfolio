@@ -4,7 +4,7 @@ import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Brand, Header } from './components/Header'
 import Intro, { IntroPreview } from './components/Intro'
 import { pageMetadata } from './data/seo'
-import { introKey, prefersReducedMotion, readStorage, writeStorage } from './lib/browser'
+import { readStorage, writeStorage } from './lib/browser'
 import { usePageMotion } from './lib/navigation'
 import Home from './pages/Home'
 import { ProjectPage } from './pages/Project'
@@ -15,7 +15,7 @@ const Settings = lazy(() => import('./components/Settings'))
 const TerminalPanel = lazy(() => import('./components/TerminalPanel'))
 type Panel = 'palette' | 'settings' | 'terminal' | null
 type Theme = 'dark' | 'light'
-type IntroMode = 'automatic' | 'manual' | 'unavailable' | null
+type IntroMode = 'playing' | 'unavailable' | null
 
 class ToolBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
   state = { failed: false }
@@ -31,20 +31,14 @@ export function App() {
   const [terminalState, setTerminalState] = useState<'closed' | 'open' | 'minimized'>('closed')
   const [feedback, setFeedback] = useState('')
   const { pathname } = useLocation()
-  const animatedIntro = intro === 'automatic' || intro === 'manual'
   usePageMotion(intro !== null)
 
-  const finishIntro = useCallback(() => {
-    writeStorage(introKey, '1', true)
-    setIntro(null)
-  }, [])
-  const introUnavailable = useCallback(() => {
-    setIntro(mode => mode === 'manual' ? 'unavailable' : null)
-  }, [])
+  const finishIntro = useCallback(() => setIntro(null), [])
+  const introUnavailable = useCallback(() => setIntro('unavailable'), [])
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
     document.documentElement.dataset.theme = next
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f7f4f2' : '#151416')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f8f7fa' : '#09090d')
     writeStorage('portfolio-theme', next)
     setTheme(next)
   }, [])
@@ -54,15 +48,12 @@ export function App() {
   const replayIntro = useCallback(() => {
     setPanel(null)
     setTerminalState('closed')
-    setIntro('manual')
+    setIntro('playing')
   }, [])
 
   useEffect(() => {
     const stored = readStorage('portfolio-theme')
     setTheme(stored === 'light' ? 'light' : 'dark')
-    if (pageMetadata(window.location.pathname).index && !readStorage(introKey, true) && !prefersReducedMotion()) {
-      setIntro('automatic')
-    }
   }, [])
   useEffect(() => {
     const metadata = pageMetadata(pathname)
@@ -104,8 +95,8 @@ export function App() {
     </footer>
     {terminalState !== 'closed' && !terminalVisible && <button className="terminal-dock button secondary" onClick={openTerminal}><Terminal size={17}/> Retomar terminal</button>}
     {feedback && <div className="toast" role="status">{feedback}</div>}
-    {animatedIntro && <ToolBoundary onFailure={introUnavailable}>
-      <Intro close={finishIntro} unavailable={introUnavailable} manual={intro === 'manual'}/>
+    {intro === 'playing' && <ToolBoundary onFailure={introUnavailable}>
+      <Intro close={finishIntro} unavailable={introUnavailable}/>
     </ToolBoundary>}
     {intro === 'unavailable' && <IntroPreview close={finishIntro}/>}
     {(panel || terminalState !== 'closed') && <ToolBoundary onFailure={() => { closeTerminal(); setFeedback('A ferramenta está temporariamente indisponível.') }}>

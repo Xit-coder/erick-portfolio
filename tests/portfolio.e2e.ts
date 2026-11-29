@@ -10,11 +10,15 @@ async function screenshot(page: Page, name: string, fullPage = false) {
   if (evidence) await page.screenshot({ path: evidence + '/' + name + '.png', fullPage, animations: 'disabled' })
 }
 
-test('a introdução completa funciona no desktop e pode ser reproduzida na mesma sessão', async ({ page }) => {
+test('a home abre sem bloqueio e a introdução completa pode ser acionada no desktop', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 })
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')
   const intro = page.getByRole('dialog', { name: 'Introdução do portfólio' })
+  await expect(intro).toHaveCount(0)
+  await expect(page.getByRole('navigation').getByRole('link', { name: 'Projetos' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toHaveCSS('animation-name', 'enter-page')
+  await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
   await expect(intro).toBeVisible()
   await expect(intro.getByText('Connection established.', { exact: true })).toBeVisible()
   await screenshot(page, 'intro-boot')
@@ -26,7 +30,7 @@ test('a introdução completa funciona no desktop e pode ser reproduzida na mesm
   await screenshot(page, 'intro-access')
   await expect(intro).toBeHidden({ timeout: 7000 })
   await page.reload()
-  await expect(page.getByRole('heading', { name: 'Erick Hatano.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toBeVisible()
   await expect(intro).toHaveCount(0)
   await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
   await expect(intro.getByText('Connection established.', { exact: true })).toBeVisible()
@@ -36,6 +40,7 @@ test('a introdução completa funciona no desktop e pode ser reproduzida na mesm
 test('pular e reproduzir a abertura, inclusive em tela móvel', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/')
+  await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
   await page.getByRole('button', { name: 'Pular introdução' }).click()
   await expect(page.getByRole('dialog')).toHaveCount(0)
   await page.getByRole('button', { name: 'Configurações' }).click()
@@ -50,6 +55,7 @@ test('reproduz as três fases a pedido no desktop com movimento reduzido', async
   await page.goto('/')
   const intro = page.getByRole('dialog', { name: 'Introdução do portfólio' })
   await expect(intro).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toHaveCSS('animation-name', 'none')
   await page.getByRole('button', { name: 'Reproduzir introdução', exact: true }).click()
   await expect(intro.getByText('Connection established.', { exact: true })).toBeVisible()
   await expect(intro.getByText('[ AUTHENTICATING ]')).toBeVisible()
@@ -64,17 +70,18 @@ test('filtra projetos, navega para o estudo de caso e opera a galeria', async ({
   await page.getByRole('link', { name: 'Ver projetos', exact: true }).click()
   await expect(page).toHaveURL(/#projetos$/)
   const rows = page.getByRole('list', { name: 'Projetos em destaque' }).getByRole('link')
-  await expect(rows).toHaveCount(4)
-  await expect(page.getByRole('link', { name: 'Abrir projeto VÉRTA pela prévia' })).toBeVisible()
+  await expect(rows).toHaveCount(5)
+  await expect(rows.first()).toHaveAttribute('href', '/projetos/verta/')
+  await expect(rows.nth(1)).toHaveAttribute('href', '/projetos/linkflow/')
   await rows.nth(1).focus()
-  await expect(page.getByRole('link', { name: 'Abrir projeto CodeAtlas pela prévia' })).toHaveAttribute('href', '/projetos/codeatlas/')
-  await rows.first().hover()
-  await expect(page.getByRole('link', { name: 'Abrir projeto VÉRTA pela prévia' })).toBeVisible()
+  await expect(rows.nth(1)).toBeFocused()
   await expect(page.getByRole('button', { name: 'Full Stack', exact: true })).toBeHidden()
   await page.getByText('Filtrar projetos', { exact: true }).click()
   await page.getByRole('button', { name: 'Full Stack', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Ver projeto VÉRTA' })).toBeVisible()
   await page.getByLabel('Filtrar por tecnologia').selectOption('React')
+  await expect(page.getByRole('link', { name: 'Ver projeto LinkFlow' })).toBeVisible()
+  await page.getByLabel('Filtrar por status').selectOption('Em desenvolvimento')
   await expect(page.getByText('Nenhum projeto corresponde aos filtros.')).toBeVisible()
   await page.getByRole('button', { name: 'Limpar filtros' }).click()
   await page.getByLabel('Filtrar por status').selectOption('Publicado')
@@ -187,7 +194,7 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error' && !message.text().includes('404')) errors.push(message.text()) })
   await page.route(github, route => route.fulfill({ json: [sample] }))
-  for (const slug of ['verta', 'codeatlas', 'discord-bot-premium', 'colombia-unveiled']) {
+  for (const slug of ['verta', 'linkflow', 'codeatlas', 'discord-bot-premium', 'colombia-unveiled']) {
     const response = await page.goto('/projetos/' + slug + '/')
     expect(response?.ok()).toBe(true)
     await expect(page.locator('main h1')).toBeVisible()
@@ -195,6 +202,8 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
     const images = await page.locator('main img').evaluateAll(items => [...new Set(items.map(img => (img as HTMLImageElement).getAttribute('src')))])
     for (const url of images) expect((await request.get(url!)).ok(), url!).toBe(true)
   }
+  await page.goto('/projetos/linkflow/')
+  await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://linkflow-ecl.pages.dev')
   await page.goto('/projetos/codeatlas/')
   await expect(page.getByRole('link', { name: 'Repositório público' })).toHaveAttribute('href', 'https://github.com/Xit-coder/Code-Atlas')
   await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://codeatlas.erickhatano.workers.dev')
@@ -203,16 +212,16 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
   expect(missing?.status()).toBe(404)
   await expect(page.getByRole('heading', { name: 'Página não encontrada.' })).toBeVisible()
   await page.getByRole('link', { name: 'Voltar ao início', exact: true }).first().click()
-  await expect(page.getByRole('heading', { name: 'Erick Hatano.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toBeVisible()
 })
 
-for (const width of [360, 390, 768, 1024, 1366, 1920, 2560]) {
+for (const width of [320, 360, 390, 768, 1024, 1366, 1920, 2560]) {
   test('layout e navegação em ' + width + ' px', async ({ page }) => {
     await reduced(page)
     await page.setViewportSize({ width, height: width <= 768 ? 844 : 900 })
     await page.route(github, route => route.fulfill({ json: [sample] }))
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Erick Hatano.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toBeVisible()
     const image = page.locator('img[fetchpriority=high]').first()
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
@@ -246,11 +255,11 @@ test('o conteúdo continua navegável quando o módulo de animação falha', asy
   let attempted = false
   await page.route('**/assets/gsap-*.js', async route => { attempted = true; await route.abort() })
   await page.goto('/')
-  await expect.poll(() => attempted).toBe(true)
   const intro = page.getByRole('dialog', { name: 'Introdução do portfólio' })
-  await expect(intro).toBeHidden({ timeout: 7000 })
-  expect(await page.evaluate(() => sessionStorage.getItem('eh-intro-seen-v2'))).toBeNull()
+  await expect(intro).toBeHidden()
+  expect(attempted).toBe(false)
   await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
+  await expect.poll(() => attempted).toBe(true)
   await expect(intro.getByText('A animação não carregou.', { exact: false })).toBeVisible()
   await intro.getByRole('button', { name: 'Voltar ao portfólio' }).click()
   await page.getByRole('link', { name: 'Ver projetos', exact: true }).click()
@@ -258,12 +267,29 @@ test('o conteúdo continua navegável quando o módulo de animação falha', asy
   await expect(page.getByRole('link', { name: 'Ver projeto VÉRTA' })).toBeVisible()
 })
 
+test('as seções são reveladas na rolagem sem prender a navegação', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'no-preference' })
+  await page.addInitScript(() => {
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (...args) {
+      if (this.closest('#sobre') && this.hasAttribute('data-reveal')) this.setAttribute('data-motion-tested', 'true')
+      return animate.apply(this, args)
+    }
+  })
+  await page.goto('/')
+  await page.evaluate(() => {
+    const about = document.querySelector('#sobre')!
+    window.scrollTo(0, about.getBoundingClientRect().top + scrollY - innerHeight * .65)
+  })
+  await expect(page.locator('#sobre [data-motion-tested]').first()).toBeVisible()
+})
+
 test('o HTML pré-renderizado mantém conteúdo e links com JavaScript desligado', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL })
   try {
     const page = await context.newPage()
     await page.goto('/')
-    await expect(page.getByRole('heading', { name: 'Erick Hatano.' })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Preparar mensagem' })).toBeDisabled()
     const link = page.getByRole('link', { name: 'Ver projeto CodeAtlas' })
     await link.click()

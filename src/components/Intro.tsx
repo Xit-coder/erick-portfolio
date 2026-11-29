@@ -4,8 +4,8 @@ import { Dialog } from './Dialog'
 
 const boot = ['Initializing system...', 'Loading interface modules...', 'Establishing secure connection...', 'Connection established.']
 
-export default function Intro({ close, unavailable, manual }: {
-  close: () => void; unavailable: () => void; manual: boolean
+export default function Intro({ close, unavailable }: {
+  close: () => void; unavailable: () => void
 }) {
   const stage = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -13,12 +13,6 @@ export default function Intro({ close, unavailable, manual }: {
     let revert: (() => void) | undefined
     let watchdog: number | undefined
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    if (motion.matches && !manual) {
-      unavailable()
-      return
-    }
-    const motionChanged = () => { if (motion.matches && !manual) unavailable() }
-    motion.addEventListener('change', motionChanged)
     const loadTimeout = window.setTimeout(() => { disposed = true; unavailable() }, 1800)
     import('gsap').then(({ gsap }) => {
       const current = stage.current
@@ -51,10 +45,9 @@ export default function Intro({ close, unavailable, manual }: {
       disposed = true
       clearTimeout(loadTimeout)
       clearTimeout(watchdog)
-      motion.removeEventListener('change', motionChanged)
       revert?.()
     }
-  }, [close, unavailable, manual])
+  }, [close, unavailable])
   return <Dialog label="Introdução do portfólio" className="intro-dialog" onClose={close}>
     <p className="sr-only">Sequência ilustrativa de entrada. O portfólio está disponível ao pular ou ao final da introdução.</p>
     <div className="intro-stage" ref={stage} aria-hidden="true">

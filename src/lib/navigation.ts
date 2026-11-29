@@ -35,29 +35,36 @@ export function usePageMotion(intro: boolean) {
   }, [pathname, hash, key])
 
   useEffect(() => {
-    if (intro || prefersReducedMotion()) return
-    let disposed = false
-    let observer: IntersectionObserver | undefined
-    let revert: (() => void) | undefined
-    void import('gsap').then(({ gsap }) => {
-      if (disposed) return
-      const context = gsap.context(self => {
-        const animate = self.add('reveal', (target: Element) => {
-          gsap.fromTo(target, { y: 16, opacity: .45 }, { y: 0, opacity: 1, duration: .47, ease: 'power2.out', clearProps: 'transform,opacity' })
-        })
-        const hero = [...document.querySelectorAll('[data-hero]')].filter(
-          element => element.getBoundingClientRect().top < innerHeight && element.getBoundingClientRect().bottom > 0,
+    if (intro || typeof IntersectionObserver !== 'function') return
+    const motion = matchMedia('(prefers-reduced-motion: reduce)')
+    if (motion.matches) return
+    const animations = new Set<Animation>()
+    const observer = new IntersectionObserver(entries => {
+      let delay = 0
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue
+        observer.unobserve(entry.target)
+        if (motion.matches || entry.boundingClientRect.top < innerHeight * .3) continue
+        const animation = entry.target.animate(
+          [{ opacity: .76, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
+          { duration: 420, delay, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'backwards' },
         )
-        if (hero.length) gsap.fromTo(hero, { y: 11 }, { y: 0, duration: .55, stagger: .05, clearProps: 'transform' })
-        observer = new IntersectionObserver(entries => entries.forEach(entry => {
-          if (!entry.isIntersecting) return
-          if (entry.boundingClientRect.top >= innerHeight * .25) animate(entry.target)
-          observer?.unobserve(entry.target)
-        }), { threshold: .12 })
-        document.querySelectorAll('[data-reveal]').forEach(target => observer?.observe(target))
-      })
-      revert = () => context.revert()
-    }).catch(() => {})
-    return () => { disposed = true; observer?.disconnect(); revert?.() }
+        animations.add(animation)
+        animation.onfinish = () => { animations.delete(animation) }
+        delay = Math.min(delay + 40, 120)
+      }
+    }, { threshold: .12 })
+    const cancel = () => {
+      animations.forEach(animation => animation.cancel())
+      animations.clear()
+    }
+    const motionChanged = () => { if (motion.matches) cancel() }
+    motion.addEventListener('change', motionChanged)
+    document.querySelectorAll('[data-reveal]').forEach(target => observer.observe(target))
+    return () => {
+      observer.disconnect()
+      motion.removeEventListener('change', motionChanged)
+      cancel()
+    }
   }, [pathname, intro])
 }

@@ -1,22 +1,68 @@
-@font-face{font-family:Manrope;src:url('/fonts/manrope.woff2') format('woff2');font-weight:200 800;font-display:swap}
-@font-face{font-family:Space Grotesk;src:url('/fonts/space-grotesk.woff2') format('woff2');font-weight:300 700;font-display:swap}
-@font-face{font-family:JetBrains Mono;src:url('/fonts/jetbrains-mono.woff2') format('woff2');font-weight:100 800;font-display:swap}
-:root{
-  color-scheme:dark;
-  --bg:#151416;--panel:#1b1a1d;--panel-raised:#242126;--border:#39343b;
-  --text:#f3eff2;--muted:#c1b8c1;--dim:#ad9fad;--brand:#c8b1e4;--brand-strong:#c8b1e4;--on-brand:#24192f;
-  --tint:#282230;--header:rgb(21 20 22 / 97%);--focus:#d5b9ff;--green:#9adfbd;
-  --heading:'Space Grotesk',sans-serif;--body:Manrope,system-ui,sans-serif;--mono:'JetBrains Mono',monospace;
-  --gutter:clamp(20px,5vw,76px);--shell:1180px;--header-height:64px;
+@font-face {
+  font-family: 'Plus Jakarta Sans';
+  src: url('/fonts/plus-jakarta-sans.woff2') format('woff2');
+  font-weight: 200 800;
+  font-display: swap;
 }
-:root[data-theme=light]{
-  color-scheme:light;
-  --bg:#f7f4f2;--panel:#fffdfb;--panel-raised:#eee9ea;--border:#d8ced3;
-  --text:#241d25;--muted:#524754;--dim:#655764;--brand:#633d80;--brand-strong:#633d80;--on-brand:#fff;
-  --tint:#ece3ee;--header:rgb(247 244 242 / 97%);--focus:#633d80;--green:#27684e;
+@font-face {
+  font-family: 'IBM Plex Sans';
+  src: url('/fonts/ibm-plex-sans.woff2') format('woff2');
+  font-weight: 100 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  src: url('/fonts/jetbrains-mono.woff2') format('woff2');
+  font-weight: 100 800;
+  font-display: swap;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #09090d;
+  --panel: #111117;
+  --panel-raised: #18171f;
+  --border: #302d38;
+  --text: #f4f2f7;
+  --muted: #b8b3c4;
+  --dim: #a4a0ad;
+  --brand: #bbaaff;
+  --brand-strong: #7547ce;
+  --brand-hover: #6236b4;
+  --on-brand: #fff;
+  --tint: #211932;
+  --header: #101016;
+  --focus: #c5b2ff;
+  --green: #9adfbd;
+  --heading: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --body: 'IBM Plex Sans', system-ui, sans-serif;
+  --mono: 'JetBrains Mono', monospace;
+  --gutter: clamp(18px, 4.5vw, 76px);
+  --shell: 1320px;
+  --header-height: 66px;
+  --radius: 10px;
+  --ease: cubic-bezier(.2, .75, .3, 1);
+  --section-space: clamp(36px, 5vw, 74px);
+}
+:root[data-theme=light] {
+  color-scheme: light;
+  --bg: #f8f7fa;
+  --panel: #fff;
+  --panel-raised: #eeebf5;
+  --border: #dcd5e7;
+  --text: #20192d;
+  --muted: #51495e;
+  --dim: #60566b;
+  --brand: #5633a3;
+  --brand-strong: #5d37bc;
+  --brand-hover: #4b279f;
+  --tint: #ede6f9;
+  --header: #f8f7fa;
+  --focus: #5c35b4;
+  --green: #27684e;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.65 var(--body);transition:background-color .22s,color .22s}
+body{margin:0;background:var(--bg);color:var(--text);font:400 1rem/1.6 var(--body);transition:background-color .2s,color .2s}
 body:has(dialog[open]){overflow:hidden}
 h1,h2,h3,p,figure{margin:0}
 ul,ol{margin:0;padding:0}
@@ -38,7 +84,7 @@ button{color:inherit}
 .header{position:sticky;top:0;z-index:5;background:var(--header);border-bottom:1px solid var(--border)}
 .header-inner{height:var(--header-height);display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:inline-flex;align-items:center;gap:.67rem;white-space:nowrap;font:650 1rem var(--heading)}
-.monogram{display:grid;place-items:center;width:33px;height:33px;border:1px solid var(--border);border-radius:3px;background:transparent;color:var(--brand);font:700 1rem var(--heading);letter-spacing:-.09em;padding-right:1px}
+.monogram{display:grid;place-items:center;width:34px;height:34px;border:1px solid color-mix(in srgb,var(--brand) 42%,var(--border));border-radius:8px;background:var(--tint);color:var(--brand);font:700 1rem var(--heading);letter-spacing:-.09em;padding-right:1px}
 .header nav{height:100%;display:flex;gap:clamp(13px,1.9vw,28px);align-items:center}
 .header nav a{height:100%;align-content:center;position:relative;color:var(--muted);font-size:.84rem;font-weight:700;white-space:nowrap}
 .header nav a:hover,.header nav a[aria-current]{color:var(--brand)}
@@ -47,7 +93,7 @@ button{color:inherit}
 .icon-button,.shortcut{display:inline-grid;place-items:center;flex-shrink:0;width:37px;height:37px;padding:0;border:1px solid transparent;background:transparent;border-radius:7px;color:var(--muted);transition:background-color .2s,color .2s,border-color .2s}
 .icon-button:hover,.shortcut:hover{background:var(--tint);color:var(--brand);border-color:var(--border)}
 .shortcut{display:inline-flex;align-items:center;justify-content:center;gap:4px;width:44px;height:31px;border-color:var(--border);margin-inline:2px}
-.shortcut kbd{font:600 .76rem var(--mono)}
+.shortcut kbd{font:600 .76rem var(--body)}
 .tool-separator{height:20px;border-left:1px solid var(--border);margin-inline:3px}
 .theme-light,[data-theme=light] .theme-dark,.menu-toggle{display:none}
 [data-theme=light] .theme-light{display:flex}
@@ -56,10 +102,9 @@ button{color:inherit}
 .button:hover{transform:translateY(-2px)}
 .button:active{transform:translateY(0)}
 .primary{background:var(--brand-strong);color:var(--on-brand)}
-.primary:hover{background:var(--brand)}
-.secondary,.social-button{background:var(--panel);color:var(--text);border-color:var(--border)}
-.secondary:hover,.social-button:hover{border-color:var(--brand);color:var(--brand)}
-.social-button{width:47px;padding:0}
+.primary:hover{background:var(--brand-hover)}
+.secondary{background:var(--panel);color:var(--text);border-color:var(--border)}
+.secondary:hover{border-color:var(--brand);color:var(--brand)}
 .text-link{display:inline-flex;align-items:center;gap:.5rem;border:0;padding:0;background:transparent;color:var(--brand);font-weight:800;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s}
 .text-link:hover{text-decoration-color:currentColor}
 .eyebrow{display:flex;align-items:center;gap:10px;color:var(--brand);font:600 .76rem/1.55 var(--mono);letter-spacing:.08em}
@@ -97,4 +142,10 @@ button{color:inherit}
 @media(max-width:900px){
   .mobile-socials{display:flex;grid-column:1/-1;gap:1.2rem}
   .header nav .mobile-socials a{display:flex;align-items:center;gap:.38rem;border:0}
+}
+
+@media (max-width: 359px) {
+  .header-inner { gap: 7px; }
+  .brand { gap: .45rem; font-size: .9rem; }
+  .monogram { width: 30px; height: 30px; }
 }

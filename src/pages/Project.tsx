@@ -16,7 +16,7 @@ export function ProjectPage() {
   ]
   return <main id="conteudo" className="detail shell">
     <Link className="text-link back-link" to="/#projetos"><ArrowLeft size={18}/> Todos os projetos</Link>
-    <div className="detail-heading" data-hero>
+    <div className="detail-heading" data-enter="title">
       <div className="detail-meta"><p className="eyebrow"><span/> {project.category}</p><span className="status">{project.status}</span></div>
       <h1>{project.name}<span className="accent">.</span></h1><p>{project.overview}</p>
       {(project.demo || project.repository) && <div className="detail-links">
@@ -29,6 +29,7 @@ export function ProjectPage() {
     <div className="detail-grid">
       <div className="case-copy" data-reveal>{facts.map(([title, copy]) => <article key={title}><h2>{title}</h2><p>{copy}</p></article>)}</div>
       <aside className="project-aside" data-reveal>
+        {project.role && <div className="project-role"><h2>Minha contribuição</h2><p>{project.role}</p></div>}
         <h2>Funcionalidades</h2>
         <ul>{project.features.map(feature => <li key={feature}><Check size={16}/>{feature}</li>)}</ul>
         <h2>Tecnologias</h2><div className="tags">{project.stack.map(tech => <span key={tech}>{tech}</span>)}</div>
@@ -37,7 +38,7 @@ export function ProjectPage() {
     </div>
     <section className="related section">
       <h2>Projetos relacionados<span className="accent">.</span></h2>
-      <div className="related-grid">{projects.filter(item => item.slug !== project.slug).map(item => <ProjectCard project={item} key={item.slug} compact/>)}</div>
+      <div className="related-grid">{projects.filter(item => item.slug !== project.slug).map(item => <ProjectCard project={item} key={item.slug}/>)}</div>
     </section>
   </main>
 }
