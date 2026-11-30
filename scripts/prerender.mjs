@@ -4,7 +4,7 @@ import { loadEnv } from 'vite'
 import { routes, render, metadata } from '../.prerender/entry-server.js'
 
 const env = loadEnv('production', process.cwd(), '')
-const origin = (process.env.SITE_URL || env.SITE_URL || '').replace(/\/$/, '')
+const origin = (process.env.SITE_URL ?? env.SITE_URL ?? '').replace(/\/$/, '')
 if (origin && !/^https:\/\/[a-z\d.-]+(?::\d+)?$/i.test(origin)) throw new Error('SITE_URL deve ser uma origem HTTPS.')
 const input = await readFile('dist/index.html', 'utf8')
 const escape = value => value.replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')

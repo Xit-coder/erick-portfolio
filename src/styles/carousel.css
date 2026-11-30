@@ -1,0 +1,190 @@
+.hero-carousel {
+  min-width: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+}
+.hero-carousel-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-inline: clamp(8px, 1.5vw, 20px);
+  border-bottom: 1px solid var(--border);
+  background: var(--panel);
+}
+.carousel-eyebrow {
+  font: 560 .88rem/1.3 var(--body);
+  color: var(--text);
+}
+.carousel-controls { display: flex; align-items: center; gap: 2px; }
+.carousel-count {
+  margin-inline: 4px;
+  color: var(--muted);
+  font: 450 .69rem/1.3 var(--mono);
+  white-space: nowrap;
+}
+.carousel-controls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 46px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+}
+.carousel-controls button:hover { color: var(--brand); background: var(--tint); }
+.carousel-controls button:focus-visible, .carousel-tabs button:focus-visible, .carousel-slide:focus-visible { outline-offset: -3px; }
+.carousel-slide:focus-visible { outline-color: var(--feature-accent); }
+.carousel-slide-wrap { min-width: 0; touch-action: pan-y pinch-zoom; }
+.carousel-slide {
+  --feature-bg: #20152c;
+  --feature-accent: #d4a2ff;
+  --media-bg: #30213f;
+  --feature-ink: #fbf5ff;
+  --feature-muted: #ded2e8;
+  --media-padding: clamp(12px, 1.65vw, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1.65fr) minmax(0, 1fr);
+  grid-template-areas: 'image copy';
+  min-height: clamp(280px, 28.2vw, 405px);
+  color: var(--feature-ink);
+  background: var(--feature-bg);
+}
+.carousel-media {
+  grid-area: image;
+  display: grid;
+  place-items: center;
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background: var(--media-bg);
+  padding: var(--media-padding);
+}
+.carousel-media img {
+  width: 100%;
+  height: auto;
+  max-height: clamp(247px, 25.2vw, 370px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  display: block;
+  user-select: none;
+}
+.carousel-copy {
+  grid-area: copy;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 10px;
+  padding: clamp(17px, 3vw, 44px);
+}
+.carousel-category { color: var(--feature-accent); font: 480 .67rem/1.5 var(--mono); }
+.carousel-category span { color: var(--feature-muted); opacity: .7; }
+.carousel-copy h3 {
+  font-size: clamp(1.8rem, 4vw, 4.1rem);
+  font-weight: 570;
+  line-height: 1;
+  letter-spacing: -.068em;
+  text-wrap: balance;
+}
+.carousel-copy p { max-width: 34ch; color: var(--feature-muted); font-size: .98rem; line-height: 1.4; }
+.carousel-copy ul { display: flex; flex-wrap: wrap; gap: 3px 10px; list-style: none; }
+.carousel-copy li { color: var(--feature-muted); font: 430 .7rem/1.45 var(--mono); }
+.carousel-copy li + li::before { content: '·'; margin-inline-end: 10px; }
+.carousel-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 6px;
+  padding-block: 6px;
+  border-bottom: 1px solid var(--feature-accent);
+  color: var(--feature-ink);
+  font-weight: 620;
+}
+.carousel-cta svg { color: var(--feature-accent); transition: transform .22s var(--ease); }
+.carousel-slide:hover .carousel-cta svg { transform: translate(2px,-2px); }
+.carousel-slide[data-project='linkflow'] {
+  --feature-bg: #101f1a;
+  --feature-accent: #81edb1;
+  --media-bg: #203329;
+  --feature-muted: #d1e4d9;
+}
+.carousel-slide[data-project='codeatlas'] {
+  --feature-bg: #0f1b2d;
+  --feature-accent: #a3caff;
+  --media-bg: #182940;
+  --feature-muted: #d2e1f7;
+}
+.carousel-slide[data-project='discord-bot-premium'] {
+  --feature-bg: #191629;
+  --feature-accent: #c9b5ff;
+  --media-bg: #242039;
+  --feature-muted: #dfd7f3;
+}
+.carousel-slide[data-project='colombia-unveiled'] {
+  --feature-bg: #162720;
+  --feature-accent: #ffdc86;
+  --media-bg: #223d32;
+  --feature-muted: #e5ebd9;
+  --media-padding: 12px;
+}
+.carousel-slide[data-project='colombia-unveiled'] h3 {
+  font-family: Georgia, serif;
+  letter-spacing: -.043em;
+}
+.carousel-tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  background: var(--panel);
+  border-top: 1px solid var(--border);
+}
+.carousel-tabs button {
+  display: flex;
+  position: relative;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 48px;
+  text-align: left;
+  padding: 6px clamp(8px, 1.5vw, 20px);
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font-size: .84rem;
+  line-height: 1.25;
+}
+.carousel-tabs button + button { border-inline-start: 1px solid var(--border); }
+.carousel-tabs button:hover { color: var(--brand); }
+.carousel-tabs button[aria-current=true] { color: var(--text); background: var(--tint); }
+.carousel-tabs button[aria-current=true]::after { content: ''; position: absolute; inset: 0 0 auto; height: 2px; background: var(--brand); }
+.carousel-tab-index { font: 480 .66rem/1.3 var(--mono); color: var(--brand); }
+@media (min-width: 760px) {
+  .carousel-slide:is([data-project='linkflow'], [data-project='colombia-unveiled']) {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+    grid-template-areas: 'copy image';
+  }
+  .carousel-slide[data-project='codeatlas'] .carousel-media { align-items: end; padding-block-end: 0; }
+  .carousel-slide[data-project='discord-bot-premium'] .carousel-copy { justify-content: end; }
+  .carousel-slide[data-project='discord-bot-premium'] .carousel-media { align-items: start; }
+}
+@media (max-width: 759px) {
+  .carousel-slide { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'image' 'copy'; grid-template-rows: auto 1fr; }
+  .carousel-media { min-height: 0; padding: 8px; }
+  .carousel-media img { max-height: none; }
+  .carousel-copy { min-height: 216px; justify-content: flex-start; gap: 8px; padding: 14px 16px; }
+  .carousel-copy h3 { font-size: clamp(1.75rem, 8vw, 2.7rem); }
+  .carousel-tabs button { justify-content: center; padding-inline: 4px; }
+  .carousel-tab-name { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .carousel-media img { animation: carousel-image .58s var(--ease) both; }
+  .carousel-copy > * { animation: carousel-type .42s var(--ease) both; }
+  .carousel-copy h3 { animation-delay: .035s; }
+  .carousel-copy p, .carousel-copy ul { animation-delay: .075s; }
+  .carousel-cta { animation-delay: .11s; }
+  @keyframes carousel-image { from { opacity: .36; transform: translateY(10px) scale(1.018); } }
+  @keyframes carousel-type { from { opacity: .48; transform: translateY(7px); } }
+}

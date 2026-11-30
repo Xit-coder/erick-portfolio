@@ -49,18 +49,20 @@
 .form-status{margin-top:.66rem;color:var(--muted);font-size:.85rem}
 .draft{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:.7rem}
 .detail{padding-top:clamp(28px,4.5vw,69px)}
-.detail-heading{margin:clamp(30px,4vw,58px) 0 1.7rem;max-width:54rem}
-.detail-meta{display:flex;align-items:center;gap:1rem;margin-bottom:.7rem;text-transform:uppercase}
-.detail-heading h1,.not-found h1{font-size:clamp(3.1rem,7vw,7.5rem);line-height:.96;letter-spacing:-.075em}
-.detail-heading p:not(.eyebrow),.not-found>p:not(.eyebrow){font-size:clamp(1.05rem,2vw,1.25rem);color:var(--muted);margin-top:.75rem}
+.detail-heading{display:grid;grid-template-columns:minmax(0,1.16fr) minmax(0,.84fr);align-items:end;gap:20px clamp(24px,6vw,84px);margin:clamp(28px,4vw,56px) 0 clamp(24px,4vw,48px)}
+.detail-meta{margin-bottom:12px}
+.detail-meta .eyebrow{font-weight:500;letter-spacing:.02em}
+.detail-summary .status{color:var(--brand);background:transparent}
+.detail-heading h1,.not-found h1{font-size:clamp(2.8rem,6.55vw,6.4rem);line-height:1;letter-spacing:-.075em;font-weight:580;text-wrap:balance}
+.detail-summary p,.not-found div>p{font-size:clamp(1rem,1.35vw,1.18rem);color:var(--muted);margin-top:10px;text-wrap:pretty}
 .detail-links{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem}
-.gallery{border:1px solid var(--border);border-radius:12px;background:var(--panel);overflow:hidden}
+.gallery{border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);overflow:hidden}
 .gallery-image{position:relative;border:0;padding:0;background:var(--panel);display:block;width:100%}
 .gallery-image:focus-visible{outline-offset:-4px;z-index:1}
 .gallery-image img{width:100%;max-height:min(64vw,680px);height:auto;aspect-ratio:1.78;object-fit:contain;object-position:top center}
 .gallery-expand{position:absolute;right:1rem;bottom:1rem;background:var(--panel);border:1px solid var(--border);border-radius:7px;padding:.5rem;display:grid}
 .gallery-image:hover .gallery-expand{color:var(--brand)}
-.gallery-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.45rem .85rem;min-height:45px;border-top:1px solid var(--border);color:var(--muted);font-size:.86rem}
+.gallery-bar{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.2rem .85rem;min-height:45px;border-top:1px solid var(--border);color:var(--muted);font-size:.86rem}
 .gallery-controls{display:flex;align-items:center;justify-content:center;gap:.45rem;color:var(--muted);font:.78rem var(--mono)}
 .gallery-thumbs{display:flex;flex-wrap:wrap;gap:.55rem;padding:.65rem .8rem;border-top:1px solid var(--border)}
 .gallery-thumbs button{padding:0;border:1px solid var(--border);border-radius:6px;background:var(--bg);color:var(--muted);overflow:hidden;font-size:.73rem;max-width:calc(33.333% - .4rem)}
@@ -69,26 +71,30 @@
 .gallery-thumbs span{display:block;padding:.2rem .22rem}
 .detail-note{color:var(--muted);margin-top:.65rem;font-size:.88rem}
 .detail-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.53fr);gap:clamp(25px,6vw,80px);margin-top:clamp(40px,6vw,80px);align-items:start}
-.case-copy article{padding-bottom:1rem;margin-bottom:1rem;border-bottom:1px solid var(--border)}
-.case-copy h2,.project-aside h2{font-size:1.55rem;letter-spacing:-.035em;margin-bottom:.45rem}
+.case-copy article{display:grid;grid-template-columns:minmax(112px, .3fr) 1fr;gap:12px 20px;padding:20px 0;border-top:1px solid var(--border)}
+.case-copy h2,.project-aside h2{font-size:1.24rem;letter-spacing:-.035em;margin-bottom:.35rem}
 .case-copy p,.project-aside p,.project-aside li{color:var(--muted)}
-.project-aside{padding:1rem;border:1px solid var(--border);border-radius:10px;background:var(--panel)}
+.project-aside{padding:clamp(16px,2vw,28px);border-top:2px solid var(--brand);background:var(--panel)}
 .project-aside ul{list-style:none;margin-bottom:1.2rem}
 .project-aside li{display:flex;gap:.5rem;align-items:baseline;margin:.32rem 0}
 .project-aside li svg{flex:none;color:var(--green)}
 .project-aside .tags{margin:0 0 1.2rem}
 .related h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:1rem}
-.related-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-.not-found{min-height:62vh;padding-block:12vh}
-.not-found .eyebrow{margin-bottom:.6rem}
+.related-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+.not-found{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1fr);align-items:center;gap:16px 40px;min-height:70vh;padding-block:clamp(40px, 10vh, 100px)}
+.error-code{border-inline-end:1px solid var(--border);color:var(--brand);font:500 clamp(4.6rem,17vw,15rem)/.9 var(--heading);letter-spacing:-.085em}
+.not-found h1{font-size:clamp(2.5rem,5vw,5rem)}
 .not-found .button{margin-top:1rem}
 @media(max-width:760px){
-  .contact-grid,.detail-grid{grid-template-columns:minmax(0,1fr);gap:1.2rem}
+  .contact-grid,.detail-grid,.detail-heading,.not-found{grid-template-columns:minmax(0,1fr);gap:20px}
+  .case-copy article{grid-template-columns:1fr;gap:4px}
+  .error-code{border-inline-end:0}
+  .not-found{align-content:center}
   .skill-row{grid-template-columns:minmax(0,1fr);gap:.6rem}
   .related-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:560px){
-  .related-grid{grid-template-columns:minmax(0,1fr)}
+
   .activity li{grid-template-columns:minmax(0,1fr) auto}
   .activity li time{grid-column:2;grid-row:1}
   .activity li>a{grid-column:1}
@@ -100,22 +106,28 @@
 .related-project a {
   display: block;
   overflow: hidden;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--panel);
+  border-bottom: 1px solid var(--border);
 }
 .related-project img {
   width: 100%;
   aspect-ratio: 16 / 9;
-  object-fit: cover;
+  object-fit: contain;
   object-position: center top;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
 }
 .related-project a > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: .75rem;
-  padding: .8rem;
+  padding: 8px 0 10px;
 }
 .related-project a:hover h3, .related-project a svg { color: var(--brand); }
 .project-role { margin-bottom: 1.1rem; }
+
+.contact-intro { max-width: 33ch; margin-top: 12px; color: var(--muted); }
+.profile-intro .profile-lead { color: var(--text); font-size: clamp(1.08rem, 1.7vw, 1.36rem); line-height: 1.45; }
+.related-project h3 { font-size: .98rem; line-height: 1.25; }
+.related-project svg { flex: none; }

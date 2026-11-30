@@ -19,8 +19,12 @@ createServer(async (request, response) => {
     const type = status === 404 ? mime['.html'] : mime[extname(file)] || 'application/octet-stream'
     const headers = { 'Content-Type': type, Vary: 'Accept-Encoding' }
     if (body.length >= 1024 && /gzip/.test(request.headers['accept-encoding'] || '') && /^(text|application)/.test(type)) {
-      if (!compressed.has(file)) compressed.set(file, gzipSync(body))
-      body = compressed.get(file)
+      if (path.startsWith('/assets/') && status === 200) {
+        if (!compressed.has(file)) compressed.set(file, gzipSync(body))
+        body = compressed.get(file)
+      } else {
+        body = gzipSync(body)
+      }
       headers['Content-Encoding'] = 'gzip'
     }
     response.writeHead(status, headers)

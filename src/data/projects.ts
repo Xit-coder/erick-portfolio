@@ -2,7 +2,7 @@ export type Shot = { file: string; label: string; alt: string }
 export type Project = {
   slug: string; name: string; category: string; status: string; summary: string
   overview: string; problem: string; solution: string; architecture: string
-  challenge: string; lesson: string; stack: string[]; features: string[]; shots: Shot[]
+  challenge: string; lesson: string; stack: string[]; features: string[]; shots: Shot[]; featureShot?: Shot['file']
   repository?: string; demo?: string; role?: string; note: string
 }
 
@@ -28,6 +28,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'linkflow', name: 'LinkFlow', category: 'Full Stack', status: 'Publicado',
+    featureShot: 'linkflow-analytics',
     summary: 'Plataforma SaaS para encurtar, organizar e monitorar links.',
     overview: 'A LinkFlow centraliza o gerenciamento de URLs, estatísticas de acessos e QR Codes em uma plataforma web em português.',
     problem: 'Links extensos dificultam o compartilhamento, e destinos indisponíveis podem prejudicar campanhas.',
@@ -46,6 +47,7 @@ export const projects: Project[] = [
   },
   {
     slug: 'codeatlas', name: 'CodeAtlas', category: 'Ferramentas', status: 'Em desenvolvimento',
+    featureShot: 'codeatlas-inspect',
     summary: 'Workspace para explorar a arquitetura de repositórios de código.',
     overview: 'A primeira versão do CodeAtlas valida a inspeção de origem e a disponibilidade da infraestrutura do workspace.',
     problem: 'Entender o ponto de entrada e a estrutura de um projeto novo costuma exigir várias consultas manuais.',

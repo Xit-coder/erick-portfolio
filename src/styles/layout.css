@@ -19,46 +19,48 @@
 
 :root {
   color-scheme: dark;
-  --bg: #09090d;
-  --panel: #111117;
-  --panel-raised: #18171f;
-  --border: #302d38;
-  --text: #f4f2f7;
-  --muted: #b8b3c4;
-  --dim: #a4a0ad;
-  --brand: #bbaaff;
-  --brand-strong: #7547ce;
-  --brand-hover: #6236b4;
+  --bg: #0c0812;
+  --panel: #14101c;
+  --panel-raised: #1c1526;
+  --border: #342a42;
+  --text: #f8f3fd;
+  --muted: #c0b6ce;
+  --dim: #ab9fb8;
+  --brand: #cf9cff;
+  --brand-strong: #792bd4;
+  --brand-hover: #6521bf;
   --on-brand: #fff;
-  --tint: #211932;
-  --header: #101016;
-  --focus: #c5b2ff;
+  --skip-text: #0c0812;
+  --tint: #29183b;
+  --header: #0c0812;
+  --focus: #e6c4ff;
   --green: #9adfbd;
   --heading: 'Plus Jakarta Sans', system-ui, sans-serif;
   --body: 'IBM Plex Sans', system-ui, sans-serif;
-  --mono: 'JetBrains Mono', monospace;
-  --gutter: clamp(18px, 4.5vw, 76px);
-  --shell: 1320px;
+  --mono: ui-monospace, Consolas, monospace;
+  --gutter: clamp(16px, 5vw, 80px);
+  --shell: 1360px;
   --header-height: 66px;
-  --radius: 10px;
+  --radius: 6px;
   --ease: cubic-bezier(.2, .75, .3, 1);
-  --section-space: clamp(36px, 5vw, 74px);
+  --section-space: clamp(40px, 7vw, 96px);
 }
 :root[data-theme=light] {
   color-scheme: light;
-  --bg: #f8f7fa;
+  --skip-text: #fff;
+  --bg: #fbf8fd;
   --panel: #fff;
-  --panel-raised: #eeebf5;
-  --border: #dcd5e7;
-  --text: #20192d;
-  --muted: #51495e;
-  --dim: #60566b;
-  --brand: #5633a3;
-  --brand-strong: #5d37bc;
-  --brand-hover: #4b279f;
-  --tint: #ede6f9;
-  --header: #f8f7fa;
-  --focus: #5c35b4;
+  --panel-raised: #f2ebf8;
+  --border: #ded3e7;
+  --text: #21182b;
+  --muted: #534861;
+  --dim: #61536d;
+  --brand: #6c24ab;
+  --brand-strong: #7425c3;
+  --brand-hover: #5d1c9e;
+  --tint: #f0e4fa;
+  --header: #fbf8fd;
+  --focus: #7129af;
   --green: #27684e;
 }
 *{box-sizing:border-box}
@@ -75,18 +77,18 @@ button{color:inherit}
 :focus-visible{outline:2px solid var(--focus);outline-offset:4px}
 [tabindex="-1"]:focus:not(:focus-visible){outline:none}
 [id]{scroll-margin-top:calc(var(--header-height) + 22px)}
-::selection{background:var(--brand);color:var(--on-brand)}
+::selection{background:var(--brand);color:var(--skip-text)}
 .shell{width:min(var(--shell),calc(100% - 2 * var(--gutter)));margin-inline:auto}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.skip-link{position:fixed;z-index:10;top:10px;left:10px;padding:.5rem 1rem;background:var(--brand);color:var(--on-brand);border-radius:5px;transform:translateY(-160%)}
+.skip-link{position:fixed;z-index:10;top:10px;left:10px;padding:.5rem 1rem;background:var(--brand);color:var(--skip-text);border-radius:5px;transform:translateY(-160%)}
 .skip-link:focus{transform:none}
 .accent{color:var(--brand)}
-.header{position:sticky;top:0;z-index:5;background:var(--header);border-bottom:1px solid var(--border)}
+.header{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--header) 95%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
 .header-inner{height:var(--header-height);display:flex;align-items:center;justify-content:space-between;gap:16px}
 .brand{display:inline-flex;align-items:center;gap:.67rem;white-space:nowrap;font:650 1rem var(--heading)}
-.monogram{display:grid;place-items:center;width:34px;height:34px;border:1px solid color-mix(in srgb,var(--brand) 42%,var(--border));border-radius:8px;background:var(--tint);color:var(--brand);font:700 1rem var(--heading);letter-spacing:-.09em;padding-right:1px}
+.monogram{display:grid;place-items:center;width:34px;height:34px;border:1px solid var(--border);border-radius:var(--radius);background:var(--panel);color:var(--brand);font:700 1rem var(--heading);letter-spacing:-.09em;padding-right:1px}
 .header nav{height:100%;display:flex;gap:clamp(13px,1.9vw,28px);align-items:center}
-.header nav a{height:100%;align-content:center;position:relative;color:var(--muted);font-size:.84rem;font-weight:700;white-space:nowrap}
+.header nav a{height:100%;align-content:center;position:relative;color:var(--muted);font-size:.9rem;font-weight:600;white-space:nowrap}
 .header nav a:hover,.header nav a[aria-current]{color:var(--brand)}
 .header nav a[aria-current]::after{content:'';position:absolute;bottom:-1px;inset-inline:0;height:2px;background:var(--brand)}
 .header-tools{display:flex;align-items:center;gap:5px}
@@ -105,12 +107,12 @@ button{color:inherit}
 .primary:hover{background:var(--brand-hover)}
 .secondary{background:var(--panel);color:var(--text);border-color:var(--border)}
 .secondary:hover{border-color:var(--brand);color:var(--brand)}
-.text-link{display:inline-flex;align-items:center;gap:.5rem;border:0;padding:0;background:transparent;color:var(--brand);font-weight:800;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s}
+.text-link{display:inline-flex;align-items:center;gap:.5rem;border:0;padding:0;background:transparent;color:var(--brand);font-weight:600;text-decoration:underline;text-decoration-color:transparent;text-underline-offset:4px;transition:text-decoration-color .2s}
 .text-link:hover{text-decoration-color:currentColor}
 .eyebrow{display:flex;align-items:center;gap:10px;color:var(--brand);font:600 .76rem/1.55 var(--mono);letter-spacing:.08em}
 .eyebrow>span{width:18px;height:1px;background:currentColor;flex:none}
 .footer{border-top:1px solid var(--border);background:var(--bg)}
-.footer-inner{padding-block:1.2rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;color:var(--muted);font-size:.85rem}
+.footer-inner{padding-block:1.5rem;display:flex;align-items:center;justify-content:space-between;gap:1rem;color:var(--muted);font-size:.85rem}
 .footer-inner>div{display:flex;align-items:center;gap:.85rem}
 @media(max-width:1120px){
   .header nav{gap:15px}
@@ -130,8 +132,8 @@ button{color:inherit}
 }
 @media(max-width:490px){
   .header-tools{gap:1px}
-  .header-tools .icon-button{width:32px}
-  .header-tools .shortcut{width:37px}
+  .header-tools .icon-button{width:34px}
+  .header-tools .shortcut{width:36px}
   .footer-inner>div{gap:.3rem}
   .footer-inner .text-link{font-size:.76rem}
 }

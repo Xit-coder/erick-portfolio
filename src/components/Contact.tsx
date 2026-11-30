@@ -40,6 +40,7 @@ export function Contact() {
     <div className="shell contact-grid">
       <div data-reveal>
         <h2 className="section-title">Contato</h2>
+        <p className="contact-intro">Para conversar sobre um projeto ou uma oportunidade, fale comigo pelo LinkedIn.</p>
         <div className="contact-links">
           <a href={profile.github} target="_blank" rel="noreferrer"><Github size={19}/> GitHub <ArrowUpRight size={16}/></a>
           <a href={profile.linkedin} target="_blank" rel="noreferrer"><Linkedin size={19}/> LinkedIn <ArrowUpRight size={16}/></a>

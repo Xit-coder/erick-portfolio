@@ -15,8 +15,8 @@ const entries = [
   }))),
 ]
 
-export default function Palette({ close, theme, reboot }: {
-  close: () => void; theme: () => void; reboot: () => void
+export default function Palette({ close, theme, replayIntro }: {
+  close: () => void; theme: () => void; replayIntro: () => void
 }) {
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
@@ -24,7 +24,7 @@ export default function Palette({ close, theme, reboot }: {
   const id = useId()
   const actions = [
     { label: 'Alternar tema', group: 'Ação', icon: SunMoon, run: theme, keywords: 'claro escuro' },
-    { label: 'Reproduzir introdução', group: 'Ação', icon: RotateCcw, run: reboot, keywords: 'reboot entrada' },
+    { label: 'Reproduzir introdução', group: 'Ação', icon: RotateCcw, run: replayIntro, keywords: 'abertura apresentação' },
   ]
   const all = query.trim() ? [...entries.map(({ to, ...entry }) => ({ ...entry, run: () => navigate(to) })), ...actions]
     : [...entries.slice(0, 6).map(({ to, ...entry }) => ({ ...entry, run: () => navigate(to) })), ...actions]

@@ -50,9 +50,9 @@ export function Header({ theme, toggleTheme, open }: {
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
   }, [menu])
-  const selected = pathname === '/' ? active : 'projetos'
+  const selected = pathname === '/' ? active : pathname.startsWith('/projetos/') ? 'projetos' : ''
   return <header className="header">
-    <div className="shell header-inner">
+    <div className="shell header-inner" data-enter="header">
       <Brand/>
       <nav id="primary-navigation" aria-label="Navegação principal" className={menu ? 'nav-open' : ''}>
         {sections.map(([id, label]) => <Link key={id} to={'/#' + id} onClick={() => setMenu(false)}

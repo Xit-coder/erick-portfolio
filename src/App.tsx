@@ -1,5 +1,5 @@
 import { ArrowUp, RotateCcw } from 'lucide-react'
-import { Component, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Brand, Header } from './components/Header'
 import Intro, { IntroPreview } from './components/Intro'
@@ -14,7 +14,7 @@ const Palette = lazy(() => import('./components/Palette'))
 const Settings = lazy(() => import('./components/Settings'))
 type Panel = 'palette' | 'settings' | null
 type Theme = 'dark' | 'light'
-type IntroMode = 'playing' | 'unavailable' | null
+type IntroMode = 'playing' | 'static' | 'unavailable' | null
 
 class ToolBoundary extends Component<{ children: ReactNode; onFailure: () => void }, { failed: boolean }> {
   state = { failed: false }
@@ -26,30 +26,34 @@ class ToolBoundary extends Component<{ children: ReactNode; onFailure: () => voi
 export function App() {
   const [theme, setTheme] = useState<Theme>('dark')
   const [intro, setIntro] = useState<IntroMode>(null)
+  const introRequested = useRef(false)
   const [panel, setPanel] = useState<Panel>(null)
   const [feedback, setFeedback] = useState('')
   const { pathname } = useLocation()
   usePageMotion(intro !== null)
 
   const finishIntro = useCallback(() => setIntro(null), [])
-  const introUnavailable = useCallback(() => setIntro('unavailable'), [])
+  const introUnavailable = useCallback(() => {
+    setIntro(introRequested.current ? 'unavailable' : null)
+  }, [])
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
     document.documentElement.dataset.theme = next
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f8f7fa' : '#0a0713')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#fbf8fd' : '#0c0812')
     writeStorage('portfolio-theme', next)
     setTheme(next)
   }, [])
   const replayIntro = useCallback(() => {
+    introRequested.current = true
     setPanel(null)
-    setIntro('playing')
+    setIntro(prefersReducedMotion() ? 'static' : 'playing')
   }, [])
 
   useEffect(() => {
     if (window.location.pathname !== '/' || (window.location.hash && window.location.hash !== '#inicio') || prefersReducedMotion()) return
     try {
-      if (sessionStorage.getItem('portfolio-intro-seen-v3')) return
-      sessionStorage.setItem('portfolio-intro-seen-v3', '1')
+      if (sessionStorage.getItem('portfolio-intro-seen-v4')) return
+      sessionStorage.setItem('portfolio-intro-seen-v4', '1')
       setIntro('playing')
     } catch {
       // Storage unavailable: keep the home usable and the replay button available.
@@ -100,11 +104,11 @@ export function App() {
     {intro === 'playing' && <ToolBoundary onFailure={introUnavailable}>
       <Intro close={finishIntro} unavailable={introUnavailable}/>
     </ToolBoundary>}
-    {intro === 'unavailable' && <IntroPreview close={finishIntro}/>}
+    {(intro === 'unavailable' || intro === 'static') && <IntroPreview close={finishIntro} failed={intro === 'unavailable'}/>}
     {panel && <ToolBoundary onFailure={() => { setPanel(null); setFeedback('A ferramenta está temporariamente indisponível.') }}>
       <Suspense fallback={<div className="toast" role="status">Carregando ferramenta…</div>}>
-        {panel === 'palette' && <Palette close={() => setPanel(null)} theme={toggleTheme} reboot={replayIntro}/>}
-        {panel === 'settings' && <Settings close={() => setPanel(null)} theme={theme} toggleTheme={toggleTheme} reboot={replayIntro}/>}
+        {panel === 'palette' && <Palette close={() => setPanel(null)} theme={toggleTheme} replayIntro={replayIntro}/>}
+        {panel === 'settings' && <Settings close={() => setPanel(null)} theme={theme} toggleTheme={toggleTheme} replayIntro={replayIntro}/>}
       </Suspense>
     </ToolBoundary>}
   </>

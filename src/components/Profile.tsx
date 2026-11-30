@@ -26,7 +26,7 @@ export function Profile() {
   return <section className="shell profile-section" id="sobre" aria-labelledby="about-title">
     <div className="profile-intro" data-reveal>
       <h2 id="about-title" className="section-title">Sobre mim</h2>
-      <p>Sou Erick Hatano, estudante de Tecnologia da Informação. Nos meus projetos, conecto a interface às regras de negócio e à infraestrutura que sustenta a aplicação.</p>
+      <p className="profile-lead">Sou Erick Hatano, estudante de Tecnologia da Informação. Desenvolvo da interface à API e gosto de entender como a aplicação se mantém em operação.</p>
       <p>Já trabalhei com catálogo e autenticação no VÉRTA, inspeção de repositórios no CodeAtlas e, em grupo, com uma revista interativa sobre a Colômbia.</p>
       <Link className="text-link" to="/#experiencia">Experiência em projetos</Link>
     </div>

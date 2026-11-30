@@ -21,16 +21,19 @@ function ShowcaseProject({ project, sizes }: { project: Project; sizes: string }
   const shot = project.shots[0]
   return <Link className="case-link" to={projectPath(project.slug)} aria-label={'Ver projeto ' + project.name}>
     {shot && <div className="case-image">
-      <img src={shotPath(shot.file, true)}
-        srcSet={shotPath(shot.file, true) + ' 640w, ' + shotPath(shot.file) + ' 1200w'}
-        sizes={sizes} alt={shot.alt} loading="lazy" fetchPriority="low" decoding="async" width="640" height="360"/>
+      <picture>
+        <source media="(max-width: 520px)" srcSet={shotPath(shot.file, true)}/>
+        <img src={shotPath(shot.file, true)}
+          srcSet={shotPath(shot.file, true) + ' 640w, ' + shotPath(shot.file) + ' 1200w'}
+          sizes={sizes} alt={shot.alt} loading="lazy" fetchPriority="low" decoding="async" width="640" height="360"/>
+      </picture>
     </div>}
     <div className="case-body">
       <div className="case-meta"><span>{project.category}</span><span>{project.status}</span></div>
-      <div className="case-title"><h3>{project.name}</h3><ArrowUpRight size={19} aria-hidden="true"/></div>
+      <div className="case-title"><h3>{project.name}</h3><span className="case-arrow"><ArrowUpRight size={19} aria-hidden="true"/></span></div>
       <p>{project.summary}</p>
       <ul className="case-stack" aria-label="Tecnologias">
-        {project.stack.slice(0, 5).map(tech => <li key={tech}>{tech}</li>)}
+        {project.stack.slice(0, 3).map(tech => <li key={tech}>{tech}</li>)}
       </ul>
     </div>
   </Link>
@@ -45,9 +48,7 @@ export function ProjectList() {
   const clear = () => { setCategory(''); setTechnology(''); setStatus('') }
   return <>
     <div className="project-heading" data-reveal>
-      <p className="section-kicker">PORTFÓLIO / PROJETOS REAIS</p>
-      <h2 id="project-title" className="section-title">Projetos em destaque</h2>
-      <p className="project-subtitle">Explore aplicações, decisões técnicas e resultados de cada projeto.</p>
+      <h2 id="project-title" className="section-title">Projetos</h2>
       <details className="project-filters">
         <summary><SlidersHorizontal size={16} aria-hidden="true"/> Filtrar projetos</summary>
         <div className="filters">
