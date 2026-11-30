@@ -1,0 +1,137 @@
+.intro-dialog {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: transparent;
+  color: #f8f3ff;
+}
+.intro-dialog::backdrop { background: transparent; }
+.intro-canvas {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  isolation: isolate;
+  background: #090610;
+}
+.intro-halo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: min(100vw, 1060px);
+  height: min(90vh, 730px);
+  translate: -50% -50%;
+  background: radial-gradient(ellipse, #722cdc 0%, #3b186b 28%, #1c0c35 51%, transparent 71%);
+  opacity: .16;
+}
+.intro-mark, .intro-tech-chip, .intro-wave, .intro-streak, .intro-name {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  opacity: 0;
+}
+.intro-mark {
+  color: #f5e6ff;
+  font: 520 clamp(5.5rem, 15vw, 13rem)/.98 var(--heading);
+  letter-spacing: -.095em;
+  padding-inline-end: .095em;
+}
+.intro-fragments { position: absolute; inset: 0; }
+.intro-fragment {
+  position: absolute;
+  color: #ddbcff;
+  font: 450 clamp(.64rem, 1.18vw, .95rem)/1.55 'JetBrains Mono', var(--mono);
+  white-space: nowrap;
+  opacity: 0;
+}
+.intro-fragment:nth-child(1) { top: 23%; left: 14%; }
+.intro-fragment:nth-child(2) { top: 34%; right: 15%; }
+.intro-fragment:nth-child(3) { top: 72%; left: 10%; }
+.intro-fragment:nth-child(4) { top: 77%; right: 13%; }
+.intro-fragment:nth-child(5) { top: 16%; right: 29%; }
+.intro-fragment:nth-child(6) { top: 56%; left: 9%; }
+.intro-fragment:nth-child(7) { top: 58%; right: 19%; }
+.intro-fragment:nth-child(8) { top: 84%; left: 34%; }
+.intro-tech-chip {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  min-width: 64px;
+  color: #fff2ff;
+  font: 500 clamp(.59rem, 1.05vw, .76rem)/1.2 'JetBrains Mono', var(--mono);
+  white-space: nowrap;
+}
+.intro-tech-chip img {
+  width: clamp(22px, 3.3vw, 48px);
+  height: clamp(22px, 3.3vw, 48px);
+  object-fit: contain;
+  filter: brightness(1.45) drop-shadow(0 0 9px #b35eff9c);
+}
+.intro-wave {
+  width: 48vmin;
+  height: 48vmin;
+  border: 1px solid #c790fc;
+  border-radius: 50%;
+  box-shadow: 0 0 24px #9333ea, inset 0 0 12px #9333ea;
+}
+.intro-streak {
+  width: clamp(9px, 2.1vw, 30px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, #e7c6ff);
+  box-shadow: 0 0 7px #a855f7;
+}
+.intro-streak:nth-of-type(4n) { width: 3px; height: 3px; border-radius: 100%; background: #f1daff; }
+.intro-name {
+  width: max-content;
+  overflow: hidden;
+  padding: .1em .07em .16em 0;
+  font: 580 clamp(2.8rem, 10vw, 10rem)/.98 var(--heading);
+  letter-spacing: -.074em;
+  word-spacing: .075em;
+  opacity: 1;
+}
+.intro-name span { display: inline-block; opacity: 0; }
+.intro-name span:last-child { color: #c084fc; }
+.intro-meter {
+  position: absolute;
+  inset: auto var(--gutter) clamp(24px, 6vh, 56px);
+  display: grid;
+  gap: 10px;
+  width: min(200px, calc(100vw - 190px - var(--gutter)));
+}
+.intro-stage { display: grid; color: #e1c9ff; font: 450 .68rem/1.4 'JetBrains Mono', var(--mono); }
+.intro-stage span { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.intro-progress { height: 1px; background: #493556; }
+.intro-progress span { display: block; height: 100%; background: #c084fc; transform: scaleX(0); transform-origin: left; }
+.intro-skip {
+  position: absolute;
+  bottom: clamp(16px, calc(6vh - 12px), 44px);
+  right: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid #594268;
+  border-radius: 5px;
+  background: #130d1d;
+  color: #f7eeff;
+  font-size: .85rem;
+}
+.intro-skip:hover { border-color: #c084fc; }
+.intro-skip:focus-visible { outline-color: #d9afff; }
+.intro-preview > p { margin: 16px; color: var(--muted); }
+.intro-preview > .button { margin: 0 16px 16px; }
+@media (max-width: 520px) {
+  .intro-fragment:nth-child(2) { top: 29%; right: 8%; }
+  .intro-fragment:nth-child(3) { left: 6%; }
+  .intro-fragment:nth-child(4) { top: 79%; right: 6%; }
+  .intro-fragment:nth-child(6) { top: 63%; left: 6%; }
+  .intro-fragment:nth-child(7) { top: 67%; right: 7%; }
+}

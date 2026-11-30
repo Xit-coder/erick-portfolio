@@ -1,0 +1,27 @@
+dialog{color:var(--text);border:1px solid var(--border);background:var(--panel);padding:0}
+dialog::backdrop{background:rgb(7 5 12 / 76%)}
+.tool-dialog,.lightbox{width:min(620px,calc(100% - 28px));max-height:calc(100dvh - 28px);border-radius:12px;box-shadow:0 24px 80px rgb(0 0 0 / 45%);animation:dialog-in .23s ease both}
+@keyframes dialog-in{from{opacity:0;transform:translateY(10px) scale(.985)}}
+.tool-heading{display:flex;align-items:center;gap:.55rem;padding:.62rem .8rem;border-bottom:1px solid var(--border)}
+.tool-heading h2{font-size:1.1rem;margin-right:auto}
+.tool-heading>svg,.palette-input>svg{color:var(--brand);flex:none}
+.palette-input{display:flex;align-items:center;gap:.6rem;padding:.63rem .85rem;border-bottom:1px solid var(--border)}
+.palette-input input{background:transparent;border:0;color:var(--text);width:100%;min-width:0;padding:.38rem .15rem;font-size:1rem}
+.palette-input input:focus-visible{outline-offset:0}
+.palette-input input::placeholder{color:var(--dim)}
+.palette-results{max-height:min(55vh,420px);overflow:auto;padding:.45rem}
+.palette-results [role=option],.settings-options button{display:flex;width:100%;align-items:center;gap:.6rem;cursor:pointer;background:transparent;border:0;border-radius:7px;padding:.52rem .65rem;color:var(--text);text-align:left}
+.palette-results [aria-selected=true],.settings-options button:hover{background:var(--tint);color:var(--brand)}
+.palette-results [role=option]>svg,.settings-options svg{color:var(--brand);flex:none}
+.palette-results small,.settings-options small{margin-left:auto;color:var(--dim);font-size:.75rem}
+.palette-empty{color:var(--muted);padding:.2rem 1rem 1rem}
+.palette-footer{padding:.55rem .85rem;border-top:1px solid var(--border);color:var(--dim);font:.7rem var(--mono);display:flex;gap:.75rem;align-items:center}
+.palette-footer span{display:flex;gap:.22rem;align-items:center}
+.palette-footer span:last-child{margin-left:auto}
+.settings-options{padding:.45rem}
+.toast{background:var(--panel-raised);border:1px solid var(--border);border-radius:8px;padding:.55rem .75rem;color:var(--text);max-width:calc(100% - 28px)}
+.lightbox{width:min(1260px,calc(100% - 28px))}
+.lightbox-top{display:flex;align-items:center;justify-content:space-between;gap:1rem;padding:.35rem .75rem}
+.lightbox img{display:block;width:100%;height:auto;max-height:calc(100dvh - 130px);object-fit:contain;background:#101014}
+
+.toast{position:fixed;z-index:6;right:clamp(12px,3vw,35px);bottom:clamp(12px,3vw,30px);box-shadow:0 10px 26px rgb(0 0 0 / 20%)}
