@@ -6,40 +6,42 @@
 | --- | --- |
 | `src/App.tsx` | Rotas, tema, sessão de introdução e ferramentas globais. |
 | `src/pages/` | Página inicial, estudos de caso e erro 404. |
-| `src/components/` | Cabeçalho, galeria, formulário, terminal, menu de comandos, identidade e atividade do GitHub. |
+| `src/components/` | Cabeçalho, galeria, formulário, carrossel, menu de comandos, identidade e atividade do GitHub. |
 | `src/data/` | Perfil, projetos, tecnologias, DevLab e metadados. |
-| `src/lib/` | Navegação, animações, comandos, armazenamento e GitHub. |
+| `src/lib/` | Navegação, animações, busca, armazenamento e GitHub. |
 | `public/` | Fontes e licenças, mídias locais, favicon e cabeçalhos de cache. |
 | `scripts/` | Pré-renderização, servidor de teste, ícones e auditoria Lighthouse. |
 | `tests/` | Testes unitários, navegador e acessibilidade automatizada. |
 
 React e TypeScript operam sobre rotas do React Router. O Vite gera os arquivos para navegador e um módulo usado apenas durante a pré-renderização. `scripts/prerender.mjs` gera HTML para a página inicial, os estudos de caso e a página de erro. Esse HTML é entregue com títulos, descrições e conteúdo para leitura e indexação. A hidratação ativa as interações. O Cloudflare Pages serve apenas arquivos estáticos.
 
-Plus Jakarta Sans e IBM Plex Sans formam a tipografia da interface. JetBrains Mono acompanha a introdução e o terminal. As fontes são locais. O CodeAtlas fornece a captura autêntica do hero. Os estudos de caso usam capturas WebP e miniaturas responsivas. GSAP, terminal, configurações e menu de comandos carregam sob demanda. Simple Icons fornece as marcas das tecnologias e Lucide, os ícones de interface.
+Plus Jakarta Sans e IBM Plex Sans dão a voz editorial à interface. JetBrains Mono acompanha os fragmentos de código da abertura. As fontes e capturas WebP são locais. As cores, o cabeçalho e os controles compartilhados ficam em `layout.css`. A vitrine e a abertura têm folhas de estilo próprias. Simple Icons e Devicon fornecem as marcas das tecnologias, e Lucide fornece os ícones de interface. [Devicon](https://github.com/devicons/devicon)
 
 ## Animação e ferramentas
 
-`Intro.tsx` coordena inicialização, verificação e acesso em uma timeline do GSAP de 5,55 segundos. O monograma acompanha as fases, a interface anuncia cada etapa e duas cortinas revelam a página no fim da sequência. Os estilos ficam em `src/styles/intro.css`. Há um limite de 1,8 segundo para carregar o GSAP e um temporizador de segurança de 6,2 segundos após o início da timeline. O diálogo nativo mantém o foco no botão Pular introdução. Escape também fecha a abertura. A autenticação é cenográfica e suas credenciais são texto decorativo.
+`Intro.tsx` usa uma timeline GSAP de 5,4 segundos. Fragmentos de código dão origem à marca EH, doze tecnologias convergem, a onda violeta dispersa os elementos e o nome passa para a posição do título quando a apresentação está visível no navegador. As posições são calculadas fora das atualizações por frame. O módulo GSAP é importado sob demanda. O diálogo nativo oferece Pular introdução e aceita Escape. O watchdog libera a página se a reprodução automática falhar.
 
-A página abre sem diálogo. A entrada em CSS anima título, descrição e visual em cerca de meio segundo, com navegação disponível desde o primeiro instante. Na rolagem, `navigation.ts` usa Intersection Observer e Web Animations para revelar grupos com movimento pequeno. A preferência de movimento reduzido desativa essas transições. O botão Ver introdução, as configurações, o rodapé, o menu de comandos e `reboot` mantêm a sequência cinematográfica opcional. Quando solicitada com movimento reduzido, usa texto e opacidade. Se o GSAP não carregar, o diálogo oferece uma versão estática e permite voltar ao conteúdo.
+A introdução roda uma vez por sessão na página inicial. Os links diretos para estudos de caso e seções abrem o conteúdo. Com movimento reduzido, a página abre direto, a reprodução sob demanda exibe um quadro estático e o carrossel começa pausado. O botão Ver introdução, as configurações, a busca e o rodapé permitem rever a abertura.
 
-O terminal interpreta uma lista fixa de comandos e não executa código externo. Seu histórico é local ao painel e preservado ao minimizar. O menu de comandos usa busca sem acentos e navegação por setas, Enter e Escape. Os atalhos Ctrl + K e Cmd + K funcionam em toda a interface.
+`HeroCarousel.tsx` roda a cada seis segundos quando está em vista. A pessoa pode pausar, avançar, voltar, escolher um projeto pelo índice, usar as setas ou deslizar pelo banner. Interações suspendem a rotação e os controles preservam o foco de teclado. A lista de projetos serve de alternativa direta aos estudos. `navigation.ts` usa Intersection Observer e Web Animations para as transições durante a rolagem.
+
+O menu de busca encontra projetos, tecnologias e ações como tema e reprodução da abertura. Aceita Ctrl + K ou Cmd + K, setas, Enter e Escape.
 
 ## Atualizar o conteúdo
 
 - **Perfil e contatos**. Edite `src/data/site.ts`. Para publicar um endereço de e-mail, configure `VITE_CONTACT_EMAIL`. O formulário usa somente estado local durante a preparação e confirma a cópia separadamente do envio.
-- **Projetos**. Adicione um objeto em `src/data/projects.ts`. Use um `slug` único e estável, uma categoria, status, stack e capturas verificadas. A vitrine, os filtros, o menu de comandos, a rota e o sitemap derivam desses dados. A vitrine mostra a primeira captura de cada projeto; o estudo de caso reúne a galeria.
-- **Imagens**. Coloque capturas reais em `public/media/`, em WebP, com nome sem extensão no campo `file`, descrição alternativa e rótulo. Use 1200 px de largura para a captura e gere uma versão de 640 px com o sufixo `-thumb`. Exclua dados pessoais e do ambiente de produção. A abertura usa a captura de inspeção do CodeAtlas.
+- **Projetos**. Adicione um objeto em `src/data/projects.ts`. Use um `slug` único e estável, uma categoria, status, stack e capturas verificadas. A vitrine, os filtros, o menu de comandos, a rota e o sitemap derivam desses dados. A vitrine usa a primeira captura por padrão. Defina `featureShot` com o campo `file` de uma captura do próprio projeto para mudar a capa. O estudo de caso mantém a ordem da galeria.
+- **Imagens**. Coloque capturas reais em `public/media/`, em WebP, com nome sem extensão no campo `file`, descrição alternativa e rótulo. Use 1200 px de largura para a captura e gere uma versão de 640 px com o sufixo `-thumb`. Exclua dados pessoais e do ambiente de produção.
 - **Tecnologias e DevLab**. Edite as listas em `src/data/site.ts`. Marque evidência de uso em projetos em `skills` e mantenha o status de cada item do DevLab atualizado. O LinkFlow saiu do DevLab depois de ter implementação e demo verificadas.
 - **GitHub**. `src/lib/github.ts` consulta a API pública com timeout de 4,5 segundos, cache local de 30 minutos e pausa para HTTP 403/429. Em falha, usa a última resposta em cache ou o link para o perfil. A seção apresenta repositórios públicos, linguagem principal e data do último push.
 
 ## Homologação e publicação
 
-O projeto Pages `erick-hatano-portfolio` foi criado para receber a homologação da branch `feat/portfolio-complete-redesign`. A configuração usa `main` como ramo de produção. Na homologação, o build deve ser compilado com `SITE_URL` vazio e enviado como **Preview** da branch de trabalho.
+O projeto Pages `erick-hatano-portfolio` usa `main` como branch de produção. A branch `feat/portfolio-violet-experience` recebe os previews. A CI verifica o build e gera artefatos. A publicação direta pelo conector autorizado do Cloudflare permite publicar mesmo quando o GitHub Actions está sem credenciais de deploy.
 
-1. Execute `npm ci`, `npm test`, `npm run build` e `npm run test:e2e`.
-2. No projeto Pages, utilize Direct Upload para enviar o conteúdo de `dist/` para a branch de homologação. O arquivo `404.html` permite que o Pages responda com HTTP 404 para caminhos inválidos. `_headers` define cache e cabeçalhos de segurança.
-3. Valide a URL retornada, uma rota de caso acessada diretamente e o HTTP 404.
-4. Após aprovação, defina `SITE_URL` para a origem pública final e gere o build de produção. Vincule domínio e publique na branch de produção conforme a aprovação do responsável.
+1. Execute as verificações descritas no README. Gere o build de homologação com `SITE_URL=`.
+2. Envie `dist/` como preview no projeto existente e verifique a abertura, os cinco estudos de caso e o HTTP 404 na URL gerada.
+3. Integre a versão validada à `main` e gere o build com `SITE_URL=https://erick-hatano-portfolio.pages.dev`. Publique no mesmo projeto pela branch `main`.
+4. Confira a URL pública, a rota de um estudo acessada diretamente, o sitemap e os cabeçalhos. As páginas de homologação usam `noindex`.
 
-O site estático inclui suporte ao contato por rascunho. A entrega automática exigiria um canal profissional configurado, um serviço de entrega e controles no servidor.
+O contato produz um rascunho para envio pelo visitante. Um endereço profissional pode ser habilitado com `VITE_CONTACT_EMAIL`.

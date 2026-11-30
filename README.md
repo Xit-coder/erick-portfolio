@@ -2,7 +2,7 @@
 
 Portfólio profissional de Erick Hatano, estudante de tecnologia e desenvolvedor Full Stack. O site apresenta cinco estudos de caso, tecnologias aplicadas em projetos, o DevLab, uma vitrine de projetos em carrossel e um menu de busca.
 
-[Abrir a homologação no Cloudflare Pages](https://feat-portfolio-complete-rede.erick-hatano-portfolio.pages.dev)
+[Produção](https://erick-hatano-portfolio.pages.dev/)
 
 ## Executar
 
