@@ -32,9 +32,14 @@ export function Profile() {
     <section className="about" id="sobre" aria-labelledby="about-title">
       <div data-reveal>
         <h2 id="about-title" className="section-title">Sobre mim<span className="accent" aria-hidden="true">.</span></h2>
-        <p className="about-lead">Sou Erick Hatano, estudante de Tecnologia da Informação. Gosto de entender o que acontece entre um clique e a resposta que aparece na tela.</p>
-        <p>No <Link to={projectPath('linkflow')}>LinkFlow</Link>, por exemplo, precisei registrar cada acesso sem atrasar o redirecionamento de quem clicou no link. É esse tipo de problema que me faz querer trabalhar tanto na interface quanto na API e no banco de dados.</p>
+        <p className="about-lead">Sou o Erick Hatano, estudante de Tecnologia da Informação e desenvolvedor full stack. Gosto de entender o que acontece entre um clique e a resposta que aparece na tela.</p>
+        <p>No <Link to={projectPath('linkflow')}>LinkFlow</Link>, por exemplo, tive que resolver uma questão bem prática. Como contar os cliques em um link sem atrasar a chegada de quem clicou ao site de destino?</p>
       </div>
+      <section className="motivation" aria-labelledby="motivation-title">
+        <h3 id="motivation-title">Por que estudo tecnologia e IA?</h3>
+        <p>Gosto de aprender fazendo testes. Às vezes, mudar uma linha de código e ver o resultado na tela é o que me faz entender um conceito que parecia complicado.</p>
+        <p>O que me intriga na inteligência artificial é como duas maneiras de fazer a mesma pergunta podem levar a respostas tão diferentes. Se a IA me sugere duas soluções para um problema de programação, quero testar as duas e descobrir onde cada uma funciona ou falha.</p>
+      </section>
       <Link className="button secondary" to="/#experiencia">Minha experiência <ArrowUpRight size={16}/></Link>
     </section>
 

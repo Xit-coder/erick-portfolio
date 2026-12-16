@@ -16,6 +16,9 @@
   text-wrap: pretty;
 }
 .about p { max-width: 59ch; }
+.motivation { border-top:1px solid var(--border); padding-top:1.35rem; }
+.motivation h3 { font:600 clamp(1.4rem,4cqw,1.85rem)/1.16 var(--pixel); color:var(--brand); text-wrap:balance; }
+.motivation p { margin-top:.65rem; }
 .about a { color: var(--brand); text-decoration: underline; text-underline-offset: 3px; }
 .about .about-lead {
   color: var(--text);

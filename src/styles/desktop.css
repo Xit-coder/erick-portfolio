@@ -170,6 +170,10 @@
 .identity h1 { font:600 clamp(2.6rem,4.6vw,3.8rem)/1 var(--pixel); letter-spacing:-.045em; }
 .identity .role { font:500 clamp(.95rem,1.3vw,1.14rem) var(--mono); color:var(--brand); margin:8px 0 19px; }
 .identity p:not(.role) { font-size:1.09rem; line-height:1.52; color:var(--muted); max-width:39ch; margin-bottom:24px; }
+.identity strong { display:block; color:var(--text); margin-bottom:5px; }
+.welcome-actions { display:flex; align-items:center; flex-wrap:wrap; gap:8px 22px; }
+.welcome-actions .text-link { min-height:44px; font:600 .9rem var(--mono); text-decoration-color:currentColor; }
+.welcome-actions .text-link:hover { color:var(--text); }
 .social-links { display:flex; justify-content:center; padding:0 14px; gap:5%; border-top:1px solid var(--border); background:var(--panel); }
 .social-links a { display:flex; gap:9px; align-items:center; padding:18px 6px; font:500 .91rem var(--mono); }
 .social-links a:hover { color:var(--brand); }
@@ -211,6 +215,8 @@
   .filter-toggle { width:fit-content; }
 }
 @container (max-width: 540px) {
+  .welcome-actions { justify-content:center; column-gap:clamp(10px,5cqw,22px); }
+  .welcome-actions .button { padding-inline:12px; gap:8px; }
   .welcome { padding:8px 16px 25px; display:flex; flex-direction:column; gap:6px; text-align:center; }
   .welcome .desktop-art { margin:0; width:min(54cqw,200px); }
   .identity h1 { font-size:min(12.3cqw,3rem); }

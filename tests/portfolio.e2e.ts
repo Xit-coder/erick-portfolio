@@ -10,6 +10,21 @@ async function screenshot(page: Page, name: string, fullPage = false) {
   if (evidence) await page.screenshot({ path: evidence + '/' + name + '.png', fullPage, animations: 'disabled' })
 }
 
+test('erick.exe dá as boas-vindas e abre o perfil com a motivação para estudar IA', async ({ page }) => {
+  await reduced(page)
+  await page.setViewportSize({ width: 390, height: 730 })
+  await page.goto('/')
+  const welcome = page.locator('#inicio')
+  await expect(welcome).toContainText('Seja bem-vindo ao meu portfólio!')
+  await expect(welcome).not.toContainText('Já fiz um encurtador')
+  await welcome.getByRole('link', { name: 'Quem sou' }).click()
+  await expect(page).toHaveURL(/#sobre$/)
+  await expect(page.getByRole('heading', { name: 'Por que estudo tecnologia e IA?' })).toBeVisible()
+  await expect(page.locator('#sobre')).toContainText('inteligência artificial')
+  await page.goBack()
+  await expect(welcome).toBeVisible()
+})
+
 test('a animação não bloqueia o conteúdo e pode ser pausada', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
   await page.goto('/')

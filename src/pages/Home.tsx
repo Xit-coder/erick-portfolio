@@ -15,8 +15,11 @@ export default function Home() {
         <div className="identity">
           <h1 id="hero-title" data-enter="title">Erick Hatano</h1>
           <p className="role">Desenvolvedor Full Stack</p>
-          <p>Estudo TI e programo para a web. Já fiz um encurtador de links, um bot para o Discord e até uma revista que vira apresentação.</p>
-          <Link className="button primary" to="/#projetos">Ver projetos <ArrowRight size={19}/></Link>
+          <p><strong>Seja bem-vindo ao meu portfólio!</strong> Sou estudante de TI e gosto de aprender programando. Aqui você vai conhecer meus projetos e um pouco da minha história.</p>
+          <div className="welcome-actions">
+            <Link className="button primary" to="/#projetos">Ver projetos <ArrowRight size={19}/></Link>
+            <Link className="text-link" to="/#sobre">Quem sou</Link>
+          </div>
         </div>
       </div>
       <div className="social-links">
