@@ -13,7 +13,17 @@
 }
 .desktop { isolation: isolate; min-height: 100dvh; }
 .night { position: fixed; z-index: -1; inset: 0 0 var(--bar); overflow: hidden; background: #10182f; }
-.night img, .night svg { width: 100%; height: 100%; position: absolute; inset: 0; image-rendering: pixelated; max-width:none; }
+.night img, .night svg {
+  position:absolute;
+  top:0;
+  left:50%;
+  translate:-50% 0;
+  width:max(100%, calc((100dvh - var(--bar)) * 12 / 7));
+  height:auto;
+  aspect-ratio:12 / 7;
+  max-width:none;
+  image-rendering:pixelated;
+}
 .night[data-paused=true] svg * { animation-play-state: paused; }
 .star { animation: twinkle 4s steps(5) infinite; }
 .meteor { animation: streak 8.5s steps(64) -6s infinite; }
@@ -217,7 +227,7 @@
 }
 @media(max-width:940px), (max-height:540px) {
   :root { --bar:50px; }
-  .night img, .night svg { width:max(100%, calc((100dvh - var(--bar)) * 1.715)); left:auto; right:min(0px, calc(25vw - 36dvh + 18px)); }
+  .night img, .night svg { translate:none; left:auto; right:min(0px, calc(25vw - 36dvh + 18px)); }
   .shortcuts { top:10px; left:50%; translate:-50%; display:flex; justify-content:space-evenly; gap:0; width:min(550px,100vw); }
   .shortcuts a { font-size:clamp(.55rem,2.68vw,.78rem); width:20%; padding:5px 0; gap:4px; }
   .shortcuts svg { width:clamp(30px,10vw,46px); }
@@ -256,7 +266,7 @@
   .desktop[data-active=inicio][data-zoom=false] .work-area { padding-right:7vw; }
 }
 @media(min-width:941px) and (max-width:1179px) {
-  .night img, .night svg {width:114%;}
+  .night img, .night svg {min-width:114%;}
 }
 @media(max-height:540px) {
   .desktop:not([data-zoom=true]) .work-area { top:60px; }
