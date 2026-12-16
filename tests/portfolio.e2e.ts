@@ -10,25 +10,19 @@ async function screenshot(page: Page, name: string, fullPage = false) {
   if (evidence) await page.screenshot({ path: evidence + '/' + name + '.png', fullPage, animations: 'disabled' })
 }
 
-test.beforeEach(async ({ page }, info) => {
-  if (info.title !== 'abre a introdução automaticamente uma vez por sessão') {
-    await page.addInitScript(() => {
-      try { sessionStorage.setItem('portfolio-intro-seen-v4', '1') } catch {}
-    })
-  }
-})
-
-test('abre a introdução automaticamente uma vez por sessão', async ({ page }) => {
+test('a animação não bloqueia o conteúdo e pode ser pausada', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/#inicio')
-  const intro = page.getByRole('dialog', { name: 'Introdução do portfólio' })
-  await expect(intro).toBeVisible()
-  await expect(intro.locator('.intro-tech-chip')).toHaveCount(12)
-  await intro.getByRole('button', { name: 'Pular introdução' }).click()
-  await expect(intro).toHaveCount(0)
-  await page.reload()
-  await expect(page.getByRole('heading', { name: 'Erick Hatano', level: 1 })).toBeVisible()
-  await expect(intro).toHaveCount(0)
+  await page.goto('/')
+  await expect(page.getByRole('dialog')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Ver projetos', exact: true })).toBeVisible()
+  const meteor = page.locator('.meteor')
+  await expect(meteor).toHaveCSS('animation-play-state', 'running')
+  await page.getByRole('button', { name: 'Pausar animação' }).click()
+  await expect(meteor).toHaveCSS('animation-play-state', 'paused')
+  await page.getByRole('button', { name: 'Iniciar animação' }).click()
+  await expect(meteor).toHaveCSS('animation-play-state', 'running')
+  await reduced(page)
+  await expect(page.getByRole('button', { name: 'Iniciar animação' })).toBeVisible()
 })
 
 test('a home abre sem bloqueio e a introdução completa pode ser acionada no desktop', async ({ page }) => {
@@ -39,18 +33,18 @@ test('a home abre sem bloqueio e a introdução completa pode ser acionada no de
   await expect(intro).toHaveCount(0)
   await expect(page.getByRole('navigation').getByRole('link', { name: 'Projetos' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toHaveCSS('animation-name', 'enter-page')
-  await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
+  await page.getByRole('button', { name: 'Reproduzir introdução', exact: true }).click()
   await expect(intro).toBeVisible()
   await expect(intro.locator('[data-scene="origin"]')).toBeVisible()
   await expect(intro.locator('[data-scene="convergence"]')).toBeVisible()
   await expect(intro.locator('[data-scene="burst"]')).toBeVisible()
   await expect(intro.locator('.intro-name span').first()).toHaveCSS('opacity', '1')
   await expect(intro).toBeHidden({ timeout: 7000 })
-  await expect(page.getByRole('button', { name: 'Ver introdução', exact: true })).toBeFocused()
+  await expect(page.getByRole('button', { name: 'Reproduzir introdução', exact: true })).toBeFocused()
   await page.reload()
   await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toBeVisible()
   await expect(intro).toHaveCount(0)
-  await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
+  await page.getByRole('button', { name: 'Reproduzir introdução', exact: true }).click()
   await expect(intro.locator('[data-scene="origin"]')).toBeVisible()
   await page.keyboard.press('Escape')
   await expect(intro).toHaveCount(0)
@@ -58,7 +52,7 @@ test('a home abre sem bloqueio e a introdução completa pode ser acionada no de
 test('pular e reproduzir a abertura, inclusive em tela móvel', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 640 })
   await page.goto('/')
-  await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
+  await page.getByRole('button', { name: 'Reproduzir introdução', exact: true }).click()
   const skip = page.getByRole('button', { name: 'Pular introdução' })
   await expect(skip).toBeInViewport()
   await expect(skip).toBeFocused()
@@ -152,6 +146,10 @@ test('contato valida, prepara e copia rascunho sem prometer entrega', async ({ p
   await page.getByLabel('Mensagem', { exact: true }).fill('Olá, gostaria de conversar sobre seu projeto.')
   await page.getByRole('button', { name: 'Preparar mensagem' }).click()
   await expect(page.getByText(/Rascunho pronto/)).toBeVisible()
+  const whatsapp = await page.getByRole('link', { name: 'Abrir WhatsApp' }).getAttribute('href')
+  const destination = new URL(whatsapp!)
+  expect(destination.origin + destination.pathname).toBe('https://wa.me/5511993687839')
+  expect(destination.searchParams.get('text')).toBe('Projeto colaborativo\n\nOlá, gostaria de conversar sobre seu projeto.\n\nPessoa Teste')
   await page.getByRole('button', { name: 'Copiar mensagem' }).click()
   await expect(page.getByText(/Rascunho copiado/)).toBeVisible()
   await expect.poll(() => page.evaluate(() => navigator.clipboard.readText())).toContain('Projeto colaborativo')
@@ -193,7 +191,7 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
   await page.goto('/projetos/linkflow/')
   await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://linkflow-ecl.pages.dev')
   await page.goto('/projetos/codeatlas/')
-  await expect(page.getByRole('link', { name: 'Repositório público' })).toHaveAttribute('href', 'https://github.com/Xit-coder/Code-Atlas')
+  await expect(page.getByRole('link', { name: 'Repositório público' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://codeatlas.erickhatano.workers.dev')
   expect(errors).toEqual([])
   const missing = await page.goto(invalid)
@@ -214,7 +212,7 @@ for (const width of [320, 360, 390, 768, 1024, 1366, 1920, 2560]) {
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await screenshot(page, 'inicio-' + width, [390, 1366].includes(width))
-    if (width <= 900) await page.getByRole('button', { name: 'Abrir menu', exact: true }).click()
+    if (width <= 980) await page.getByRole('button', { name: 'Abrir menu', exact: true }).click()
     await page.getByRole('navigation').getByRole('link', { name: 'Sobre mim' }).click()
     await expect(page).toHaveURL(/#sobre$/)
     await page.goto('/projetos/colombia-unveiled/')
@@ -246,7 +244,7 @@ test('o conteúdo continua navegável quando o módulo de animação falha', asy
   const intro = page.getByRole('dialog', { name: 'Introdução do portfólio' })
   await expect(intro).toBeHidden()
   expect(attempted).toBe(false)
-  await page.getByRole('button', { name: 'Ver introdução', exact: true }).click()
+  await page.getByRole('button', { name: 'Reproduzir introdução', exact: true }).click()
   await expect.poll(() => attempted).toBe(true)
   await expect(intro.getByText('A animação não carregou.', { exact: false })).toBeVisible()
   await intro.getByRole('button', { name: 'Voltar ao portfólio' }).click()
@@ -282,117 +280,60 @@ test('o HTML pré-renderizado mantém conteúdo e links com JavaScript desligado
     const link = page.getByRole('link', { name: 'Ver projeto CodeAtlas' })
     await link.click()
     await expect(page.getByRole('heading', { name: 'CodeAtlas', level: 1 })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Repositório público' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Ver demonstração' })).toBeVisible()
   } finally { await context.close() }
 })
 
-test('grade violeta ocupa duas linhas no desktop e uma coluna sem overflow no mobile', async ({ page }) => {
+test('galeria e lista preservam filtros e atalhos para os estudos', async ({ page }) => {
   await reduced(page)
-  await page.setViewportSize({ width: 1440, height: 900 })
-  await page.goto('/')
+  await page.goto('/#projetos')
   const cards = page.locator('.project-showcase > li')
   await expect(cards).toHaveCount(5)
-  const boxes = await cards.evaluateAll(nodes => nodes.map(node => {
-    const r = node.getBoundingClientRect()
-    return { x: r.x, y: r.y, width: r.width }
-  }))
-  expect(Math.abs(boxes[0].y - boxes[1].y)).toBeLessThan(2)
-  expect(boxes[2].y).toBeGreaterThan(boxes[0].y)
-  expect(Math.abs(boxes[2].y - boxes[3].y)).toBeLessThan(2)
-  expect(Math.abs(boxes[2].y - boxes[4].y)).toBeLessThan(2)
-  for (const image of await cards.locator('.case-image img').all()) {
-    await image.scrollIntoViewIfNeeded()
-    await expect.poll(() => image.evaluate((node: HTMLImageElement) => node.naturalWidth)).toBeGreaterThan(0)
-  }
-  await page.setViewportSize({ width: 390, height: 844 })
-  const mobile = await cards.evaluateAll(nodes => nodes.map(node => {
-    const r = node.getBoundingClientRect()
-    return { x: r.x, y: r.y, width: r.width }
-  }))
-  for (let i = 1; i < mobile.length; i++) {
-    expect(Math.abs(mobile[i].x - mobile[0].x)).toBeLessThan(2)
-    expect(Math.abs(mobile[i].width - mobile[0].width)).toBeLessThan(2)
-    expect(mobile[i].y).toBeGreaterThan(mobile[i-1].y)
-  }
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390)
+  const row = (i: number) => cards.nth(i).evaluate(node => node.getBoundingClientRect().y)
+  expect(await row(0)).toBe(await row(1))
+  await page.getByRole('button', { name: 'Exibir em lista' }).click()
+  expect(await row(1)).toBeGreaterThan(await row(0))
+  await page.getByText('Filtrar projetos', { exact: true }).click()
+  await page.getByLabel('Filtrar por tecnologia').selectOption('Python')
+  await expect(cards).toHaveCount(1)
+  await page.getByRole('button', { name: 'Exibir em grade' }).click()
+  await expect(cards).toHaveCount(1)
+  await cards.getByRole('link').click()
+  await expect(page).toHaveURL(/projetos\/discord-bot-premium\/$/)
 })
 
-test('carrossel percorre os cinco projetos e o terminal não está disponível', async ({ page }) => {
+test('atalhos e seção de contato usam os canais de Erick', async ({ page }) => {
   await reduced(page)
   await page.goto('/')
-  const carousel = page.getByRole('region', { name: 'Vitrine de projetos' })
-  await expect(carousel).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Abrir terminal' })).toHaveCount(0)
-  const names = ['VÉRTA', 'LinkFlow', 'CodeAtlas', 'Bot Discord Premium', 'Colombia Unveiled']
-  const slugs = ['verta', 'linkflow', 'codeatlas', 'discord-bot-premium', 'colombia-unveiled']
-  for (let i = 0; i < names.length; i++) {
-    await expect(carousel.getByRole('link', { name: 'Conhecer ' + names[i], exact: true })).toHaveAttribute('href', '/projetos/' + slugs[i] + '/')
-    await expect.poll(() => carousel.locator('img').evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0)
-    await carousel.getByRole('button', { name: 'Próximo projeto' }).click()
+  for (const id of ['inicio', 'contato']) {
+    const section = page.locator('#' + id)
+    for (const [name, url] of [
+      ['WhatsApp', 'https://wa.me/5511993687839'],
+      ['GitHub', 'https://github.com/Xit-coder'],
+      ['LinkedIn', 'https://www.linkedin.com/in/erick-hatano-106a593a5/'],
+    ]) {
+      await expect(section.getByRole('link', { name, exact: true })).toHaveAttribute('href', url)
+    }
   }
-  await expect(carousel.getByRole('link', { name: 'Conhecer VÉRTA', exact: true })).toBeVisible()
-  await carousel.getByRole('button', { name: 'Projeto anterior' }).click()
-  await expect(carousel.getByRole('link', { name: 'Conhecer Colombia Unveiled', exact: true })).toBeVisible()
-  await carousel.getByRole('button', { name: 'Mostrar CodeAtlas' }).click()
-  await carousel.getByRole('link', { name: 'Conhecer CodeAtlas', exact: true }).click()
-  await expect(page).toHaveURL(/\/projetos\/codeatlas\/$/)
-  await page.getByRole('button', { name: 'Configurações' }).click()
-  await expect(page.getByRole('dialog').getByRole('button', { name: 'Abrir terminal' })).toHaveCount(0)
-  await page.keyboard.press('Escape')
-  await page.keyboard.press('Control+k')
-  await page.getByRole('combobox').fill('terminal')
-  await expect(page.getByText('Nenhum resultado.')).toBeVisible()
 })
 
-test('controle de rotação do carrossel pausa e retoma', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.goto('/')
-  const carousel = page.getByRole('region', { name: 'Vitrine de projetos' })
-  await carousel.getByRole('button', { name: 'Pausar rotação' }).click()
-  await expect(carousel.getByRole('button', { name: 'Iniciar rotação' })).toBeVisible()
-  await carousel.getByRole('button', { name: 'Iniciar rotação' }).click()
-  await expect(carousel.getByRole('button', { name: 'Pausar rotação' })).toBeVisible()
-})
-
-
-test('carrossel suporta gestos e setas sem abrir um estudo por acidente', async ({ page }) => {
+test('menu móvel permite navegar pelo teclado e abrir a busca', async ({ page }) => {
   await reduced(page)
-  await page.setViewportSize({ width: 390, height: 844 })
+  await page.setViewportSize({ width: 360, height: 600 })
   await page.goto('/')
-  const carousel = page.getByRole('region', { name: 'Vitrine de projetos' })
-  const banner = carousel.getByRole('link', { name: 'Conhecer VÉRTA', exact: true })
-  await banner.focus()
-  await page.keyboard.press('ArrowLeft')
-  await expect(carousel.getByRole('link', { name: 'Conhecer Colombia Unveiled', exact: true })).toBeFocused()
-  const media = carousel.locator('.carousel-media')
-  await media.scrollIntoViewIfNeeded()
-  const box = await media.boundingBox()
-  if (!box) throw new Error('O banner não tem uma área de toque.')
-  const touch = await page.context().newCDPSession(page)
-  await touch.send('Emulation.setTouchEmulationEnabled', { enabled: true })
-  const y = Math.round(box.y + box.height / 2)
-  const x = Math.round(box.x + box.width * .8)
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: x - 126, y }] })
-  await touch.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] })
-  await touch.detach()
-  await expect(banner).toBeVisible()
-  await expect(page).toHaveURL(/\/$/)
-})
-
-
-test('carrossel avança após seis segundos e pausa com foco de teclado', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.clock.install()
-  await page.goto('/')
-  const carousel = page.getByRole('region', { name: 'Vitrine de projetos' })
-  const pause = carousel.getByRole('button', { name: 'Pausar rotação' })
-  await expect(pause).toBeVisible()
-  await page.clock.runFor(6250)
-  await expect(carousel.getByRole('link', { name: 'Conhecer LinkFlow' })).toBeVisible()
+  const toggle = page.locator('#menu-toggle')
+  await toggle.focus()
+  await page.keyboard.press('Enter')
+  const nav = page.getByRole('navigation')
+  await expect(nav.getByRole('link', { name: 'Início' })).toBeFocused()
   await page.keyboard.press('Tab')
-  await pause.focus()
-  await expect(carousel.getByRole('button', { name: 'Iniciar rotação' })).toBeFocused()
-  await page.clock.runFor(6250)
-  await expect(carousel.getByRole('link', { name: 'Conhecer LinkFlow' })).toBeVisible()
+  await expect(nav.getByRole('link', { name: 'Projetos' })).toBeFocused()
+  await page.keyboard.press('Escape')
+  await expect(toggle).toBeFocused()
+  await toggle.click()
+  await nav.getByRole('button', { name: 'Buscar' }).click()
+  await expect(page.getByRole('combobox')).toBeFocused()
+  await page.keyboard.press('Escape')
+  await page.getByRole('link', { name: 'Contato', exact: true }).click()
+  await expect(page.locator('.header-contact')).toHaveAttribute('aria-current', 'location')
 })

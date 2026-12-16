@@ -9,7 +9,7 @@
   overflow: hidden;
   border: 0;
   background: transparent;
-  color: #f8f3ff;
+  color: #f6faff;
 }
 .intro-dialog::backdrop { background: transparent; }
 .intro-canvas {
@@ -17,7 +17,7 @@
   inset: 0;
   overflow: hidden;
   isolation: isolate;
-  background: #090610;
+  background: #050a14;
 }
 .intro-halo {
   position: absolute;
@@ -26,7 +26,7 @@
   width: min(100vw, 1060px);
   height: min(90vh, 730px);
   translate: -50% -50%;
-  background: radial-gradient(ellipse, #722cdc 0%, #3b186b 28%, #1c0c35 51%, transparent 71%);
+  background: radial-gradient(ellipse, #196bf7 0%, #153579 28%, #0d1932 51%, transparent 71%);
   opacity: .16;
 }
 .intro-mark, .intro-tech-chip, .intro-wave, .intro-streak, .intro-name {
@@ -37,7 +37,7 @@
   opacity: 0;
 }
 .intro-mark {
-  color: #f5e6ff;
+  color: #e6f4ff;
   font: 520 clamp(5.5rem, 15vw, 13rem)/.98 var(--heading);
   letter-spacing: -.095em;
   padding-inline-end: .095em;
@@ -45,7 +45,7 @@
 .intro-fragments { position: absolute; inset: 0; }
 .intro-fragment {
   position: absolute;
-  color: #ddbcff;
+  color: #bcdaff;
   font: 450 clamp(.64rem, 1.18vw, .95rem)/1.55 'JetBrains Mono', var(--mono);
   white-space: nowrap;
   opacity: 0;
@@ -63,7 +63,7 @@
   justify-items: center;
   gap: 6px;
   min-width: 64px;
-  color: #fff2ff;
+  color: #f2f9ff;
   font: 500 clamp(.59rem, 1.05vw, .76rem)/1.2 'JetBrains Mono', var(--mono);
   white-space: nowrap;
 }
@@ -71,22 +71,22 @@
   width: clamp(22px, 3.3vw, 48px);
   height: clamp(22px, 3.3vw, 48px);
   object-fit: contain;
-  filter: brightness(1.45) drop-shadow(0 0 9px #b35eff9c);
+  filter: brightness(1.45) drop-shadow(0 0 9px #5eaaff9c);
 }
 .intro-wave {
   width: 48vmin;
   height: 48vmin;
-  border: 1px solid #c790fc;
+  border: 1px solid #90c7fc;
   border-radius: 50%;
-  box-shadow: 0 0 24px #9333ea, inset 0 0 12px #9333ea;
+  box-shadow: 0 0 24px #3383ea, inset 0 0 12px #3383ea;
 }
 .intro-streak {
   width: clamp(9px, 2.1vw, 30px);
   height: 1px;
-  background: linear-gradient(90deg, transparent, #e7c6ff);
-  box-shadow: 0 0 7px #a855f7;
+  background: linear-gradient(90deg, transparent, #c6e7ff);
+  box-shadow: 0 0 7px #559df7;
 }
-.intro-streak:nth-of-type(4n) { width: 3px; height: 3px; border-radius: 100%; background: #f1daff; }
+.intro-streak:nth-of-type(4n) { width: 3px; height: 3px; border-radius: 100%; background: #daefff; }
 .intro-name {
   width: max-content;
   overflow: hidden;
@@ -97,7 +97,7 @@
   opacity: 1;
 }
 .intro-name span { display: inline-block; opacity: 0; }
-.intro-name span:last-child { color: #c084fc; }
+.intro-name span:last-child { color: #64afff; }
 .intro-meter {
   position: absolute;
   inset: auto var(--gutter) clamp(24px, 6vh, 56px);
@@ -105,10 +105,10 @@
   gap: 10px;
   width: min(200px, calc(100vw - 190px - var(--gutter)));
 }
-.intro-stage { display: grid; color: #e1c9ff; font: 450 .68rem/1.4 'JetBrains Mono', var(--mono); }
+.intro-stage { display: grid; color: #c9e1ff; font: 450 .68rem/1.4 'JetBrains Mono', var(--mono); }
 .intro-stage span { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
-.intro-progress { height: 1px; background: #493556; }
-.intro-progress span { display: block; height: 100%; background: #c084fc; transform: scaleX(0); transform-origin: left; }
+.intro-progress { height: 1px; background: #354956; }
+.intro-progress span { display: block; height: 100%; background: #64afff; transform: scaleX(0); transform-origin: left; }
 .intro-skip {
   position: absolute;
   bottom: clamp(16px, calc(6vh - 12px), 44px);
@@ -118,14 +118,14 @@
   gap: 7px;
   min-height: 44px;
   padding: 0 12px;
-  border: 1px solid #594268;
+  border: 1px solid #425968;
   border-radius: 5px;
-  background: #130d1d;
-  color: #f7eeff;
+  background: #0d151d;
+  color: #eef7ff;
   font-size: .85rem;
 }
-.intro-skip:hover { border-color: #c084fc; }
-.intro-skip:focus-visible { outline-color: #d9afff; }
+.intro-skip:hover { border-color: #64afff; }
+.intro-skip:focus-visible { outline-color: #afd9ff; }
 .intro-preview > p { margin: 16px; color: var(--muted); }
 .intro-preview > .button { margin: 0 16px 16px; }
 @media (max-width: 520px) {

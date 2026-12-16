@@ -1,6 +1,6 @@
 # Erick Hatano
 
-Portfólio profissional de Erick Hatano, estudante de tecnologia e desenvolvedor Full Stack. O site apresenta cinco estudos de caso, tecnologias aplicadas em projetos, o DevLab, uma vitrine de projetos em carrossel e um menu de busca.
+Portfólio profissional de Erick Hatano, estudante de tecnologia e desenvolvedor Full Stack. O site apresenta cinco estudos de caso em grade ou lista, experiência em projetos, tecnologias usadas e em estudo e o DevLab. A cena em pixel art permite pausar o movimento. Use Ctrl + K ou Cmd + K para buscar projetos e tecnologias.
 
 [Produção](https://erick-hatano-portfolio.pages.dev/)
 
@@ -31,7 +31,7 @@ Copie `.env.example` para `.env.local` para alterar as opções públicas abaixo
 | `SITE_URL` | Origem HTTPS final, sem caminho. Gera URLs canônicas, Open Graph absoluto e sitemap. Em branco, a compilação usa `noindex` para homologação. |
 | `VITE_CONTACT_EMAIL` | Endereço profissional opcional e público. Habilita cópia do e-mail e abertura do aplicativo de e-mail com o rascunho. |
 
-O formulário valida e prepara um rascunho no navegador. O visitante copia a mensagem e conclui o envio pelo LinkedIn ou pelo seu aplicativo de e-mail, quando configurado.
+Os links de WhatsApp, LinkedIn e GitHub ficam em `src/data/site.ts`. O formulário prepara um rascunho no navegador. O visitante pode abrir o WhatsApp com o texto preenchido, copiar a mensagem para o LinkedIn ou usar o aplicativo de e-mail quando configurado. Apenas o visitante confirma o envio.
 
 ## Verificar
 

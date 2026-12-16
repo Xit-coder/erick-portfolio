@@ -1,4 +1,8 @@
-import { siGithub } from 'simple-icons'
+import { siGithub, siWhatsapp } from 'simple-icons'
+
+export function Whatsapp({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siWhatsapp.path}/></svg>
+}
 
 export function Github({ size }: { size: number }) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={siGithub.path}/></svg>

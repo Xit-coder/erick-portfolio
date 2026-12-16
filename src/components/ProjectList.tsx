@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight, SlidersHorizontal } from 'lucide-react'
+import { ArrowUpRight, LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { filterProjects, projectPath, projects, shotPath, type Project } from '../data/projects'
 
@@ -17,15 +17,15 @@ export function ProjectCard({ project }: { project: Project }) {
   </article>
 }
 
-function ShowcaseProject({ project, sizes }: { project: Project; sizes: string }) {
+function ShowcaseProject({ project }: { project: Project }) {
   const shot = project.shots[0]
-  return <Link className="case-link" to={projectPath(project.slug)} aria-label={'Ver projeto ' + project.name}>
+  return <Link className="case-link" data-project={project.slug} to={projectPath(project.slug)} aria-label={'Ver projeto ' + project.name}>
     {shot && <div className="case-image">
       <picture>
         <source media="(max-width: 520px)" srcSet={shotPath(shot.file, true)}/>
         <img src={shotPath(shot.file, true)}
           srcSet={shotPath(shot.file, true) + ' 640w, ' + shotPath(shot.file) + ' 1200w'}
-          sizes={sizes} alt={shot.alt} loading="lazy" fetchPriority="low" decoding="async" width="640" height="360"/>
+          sizes="(max-width: 699px) 86vw, (max-width: 1039px) 42vw, 400px" alt={shot.alt} loading="lazy" fetchPriority="low" decoding="async" width="640" height="360"/>
       </picture>
     </div>}
     <div className="case-body">
@@ -44,35 +44,39 @@ export function ProjectList() {
   const [technology, setTechnology] = useState('')
   const [status, setStatus] = useState('')
   const filtered = filterProjects(projects, category, technology, status)
-  const curated = filtered.length === projects.length
+  const [expanded, setExpanded] = useState(false)
+  const [view, setView] = useState<'grid' | 'list'>('grid')
   const clear = () => { setCategory(''); setTechnology(''); setStatus('') }
   return <>
     <div className="project-heading" data-reveal>
-      <h2 id="project-title" className="section-title">Projetos</h2>
-      <details className="project-filters">
-        <summary><SlidersHorizontal size={16} aria-hidden="true"/> Filtrar projetos</summary>
-        <div className="filters">
-          <div className="filter-categories" role="group" aria-label="Filtrar por categoria">
-            {['', ...categories].map(item => <button type="button" key={item} aria-pressed={category === item}
-              onClick={() => setCategory(item)}>{item || 'Todos'}</button>)}
-          </div>
-          <div className="filter-selects">
-            <select aria-label="Filtrar por tecnologia" value={technology} onChange={event => setTechnology(event.target.value)}>
-              <option value="">Tecnologia</option>{techs.map(item => <option key={item}>{item}</option>)}
-            </select>
-            <select aria-label="Filtrar por status" value={status} onChange={event => setStatus(event.target.value)}>
-              <option value="">Status</option>{statuses.map(item => <option key={item}>{item}</option>)}
-            </select>
-          </div>
+      <h2 id="project-title" className="section-title">Projetos em destaque<span className="accent" aria-hidden="true">.</span></h2>
+      <button className="filter-toggle" type="button" aria-expanded={expanded} aria-controls="project-filters" onClick={() => setExpanded(!expanded)}>
+        <SlidersHorizontal size={16} aria-hidden="true"/> <span>Filtrar projetos</span>{(category || technology || status) && <b>{filtered.length}</b>}
+      </button>
+      <div className="view-mode" role="group" aria-label="Exibição dos projetos">
+        <button type="button" aria-label="Exibir em grade" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><LayoutGrid size={18}/></button>
+        <button type="button" aria-label="Exibir em lista" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={20}/></button>
+      </div>
+      <div className="filters" id="project-filters" hidden={!expanded}>
+        <div className="filter-categories" role="group" aria-label="Filtrar por categoria">
+          {['', ...categories].map(item => <button type="button" key={item} aria-pressed={category === item}
+            onClick={() => setCategory(item)}>{item || 'Todos'}</button>)}
         </div>
-      </details>
+        <div className="filter-selects">
+          {(category || technology || status) && filtered.length > 0 && <button className="text-link" onClick={clear}>Limpar filtros</button>}
+          <select aria-label="Filtrar por tecnologia" value={technology} onChange={event => setTechnology(event.target.value)}>
+            <option value="">Tecnologia</option>{techs.map(item => <option key={item}>{item}</option>)}
+          </select>
+          <select aria-label="Filtrar por status" value={status} onChange={event => setStatus(event.target.value)}>
+            <option value="">Status</option>{statuses.map(item => <option key={item}>{item}</option>)}
+          </select>
+        </div>
+      </div>
     </div>
     <p className="sr-only" role="status">{filtered.length} projetos encontrados</p>
-    {filtered.length ? <ul className="project-showcase" data-curated={curated} aria-label="Projetos em destaque">
-      {filtered.map((project, index) => <li key={project.slug} data-reveal>
-        <ShowcaseProject project={project} sizes={curated && index >= 2
-          ? '(max-width: 759px) 92vw, (max-width: 1040px) 46vw, 440px'
-          : '(max-width: 759px) 92vw, (max-width: 1440px) 46vw, 690px'}/>
+    {filtered.length ? <ul className="project-showcase" data-view={view} aria-label="Projetos em destaque">
+      {filtered.map((project) => <li key={project.slug} data-reveal>
+        <ShowcaseProject project={project}/>
       </li>)}
     </ul> : <div className="empty"><p>Nenhum projeto corresponde aos filtros.</p><button className="button secondary" onClick={clear}>Limpar filtros</button></div>}
   </>

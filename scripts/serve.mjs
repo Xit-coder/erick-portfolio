@@ -33,4 +33,4 @@ createServer(async (request, response) => {
     response.writeHead(400)
     response.end('Requisição inválida')
   }
-}).listen(port, '127.0.0.1')
+}).listen(port, process.env.EH_TEST_HOST || '127.0.0.1')

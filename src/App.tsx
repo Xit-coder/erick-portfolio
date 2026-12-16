@@ -1,5 +1,5 @@
-import { ArrowUp, RotateCcw } from 'lucide-react'
-import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { ArrowUp, RotateCcw, Settings2 } from 'lucide-react'
+import { Component, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
 import { Brand, Header } from './components/Header'
 import Intro, { IntroPreview } from './components/Intro'
@@ -26,7 +26,6 @@ class ToolBoundary extends Component<{ children: ReactNode; onFailure: () => voi
 export function App() {
   const [theme, setTheme] = useState<Theme>('dark')
   const [intro, setIntro] = useState<IntroMode>(null)
-  const introRequested = useRef(false)
   const [panel, setPanel] = useState<Panel>(null)
   const [feedback, setFeedback] = useState('')
   const { pathname } = useLocation()
@@ -34,31 +33,20 @@ export function App() {
 
   const finishIntro = useCallback(() => setIntro(null), [])
   const introUnavailable = useCallback(() => {
-    setIntro(introRequested.current ? 'unavailable' : null)
+    setIntro('unavailable')
   }, [])
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
     document.documentElement.dataset.theme = next
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#fbf8fd' : '#0c0812')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f5f8ff' : '#060b16')
     writeStorage('portfolio-theme', next)
     setTheme(next)
   }, [])
   const replayIntro = useCallback(() => {
-    introRequested.current = true
     setPanel(null)
     setIntro(prefersReducedMotion() ? 'static' : 'playing')
   }, [])
 
-  useEffect(() => {
-    if (window.location.pathname !== '/' || (window.location.hash && window.location.hash !== '#inicio') || prefersReducedMotion()) return
-    try {
-      if (sessionStorage.getItem('portfolio-intro-seen-v4')) return
-      sessionStorage.setItem('portfolio-intro-seen-v4', '1')
-      setIntro('playing')
-    } catch {
-      // Storage unavailable: keep the home usable and the replay button available.
-    }
-  }, [])
   useEffect(() => {
     const stored = readStorage('portfolio-theme')
     setTheme(stored === 'light' ? 'light' : 'dark')
@@ -89,14 +77,15 @@ export function App() {
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
     <Header theme={theme} toggleTheme={toggleTheme} open={setPanel}/>
     <Routes>
-      <Route path="/" element={<Home introActive={intro !== null} replayIntro={replayIntro}/>}/>
+      <Route path="/" element={<Home introActive={intro !== null}/>}/>
       <Route path="/projetos/:slug" element={<ProjectPage/>}/>
       <Route path="*" element={<NotFound/>}/>
     </Routes>
     <footer className="footer">
       <div className="shell footer-inner">
         <Brand/>
-        <div><button className="text-link" onClick={replayIntro}><RotateCcw size={16}/> Reproduzir introdução</button>
+        <div><button className="icon-button" aria-label="Configurações" onClick={() => setPanel('settings')}><Settings2 size={18}/></button>
+          <button className="text-link" onClick={replayIntro}><RotateCcw size={16}/> Reproduzir introdução</button>
           <Link className="icon-button" to="/#inicio" aria-label="Voltar ao início"><ArrowUp size={19}/></Link></div>
       </div>
     </footer>

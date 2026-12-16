@@ -17,7 +17,7 @@ describe('dados do portfólio', () => {
   it('mantém os estudos de caso distintos, sem links de fontes privadas', () => {
     expect(new Set(projects.map(item => item.slug)).size).toBe(5)
     expect(projects.find(item => item.slug === 'linkflow')?.demo).toBe('https://linkflow-ecl.pages.dev')
-    expect(projects.filter(item => item.repository).map(item => item.slug)).toEqual(['codeatlas'])
+    expect(projects.filter(item => item.repository).map(item => item.slug)).toEqual([])
     expect(projects.every(item => item.shots.length > 0)).toBe(true)
   })
   it('normaliza busca sem acentos', () => {
