@@ -7,10 +7,12 @@ describe('dados do portfólio', () => {
   it('aplica os filtros em conjunto e permite limpar todos', () => {
     expect(filterProjects(projects, 'Full Stack', 'Java', 'Em desenvolvimento').map(item => item.slug)).toEqual(['verta'])
     expect(filterProjects(projects, 'Full Stack', 'React', 'Em desenvolvimento')).toEqual([])
+    expect(filterProjects(projects, 'Full Stack', 'React', 'Em homologação').map(item => item.slug)).toEqual(['prumo'])
     expect(filterProjects(projects, '', '', '')).toEqual(projects)
   })
   it('gera títulos específicos e exclui páginas inválidas do índice', () => {
-    expect(pageMetadata(projectPath('codeatlas')).title).toContain('CodeAtlas')
+    expect(pageMetadata(projectPath('prumo')).title).toContain('Prumo')
+    expect(pageMetadata(projectPath('codeatlas')).index).toBe(false)
     expect(pageMetadata('/projetos/ausente/').index).toBe(false)
     expect(pageMetadata('/').index).toBe(true)
   })

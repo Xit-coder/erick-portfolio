@@ -4,7 +4,7 @@ import AxeBuilder from '@axe-core/playwright'
 const evidence = process.env.EH_SCREENSHOTS
 const invalid = '/projetos/inexistente/'
 const github = 'https://api.github.com/users/Xit-coder/repos?*'
-const sample = { name: 'Code-Atlas', html_url: 'https://github.com/Xit-coder/Code-Atlas', language: 'TypeScript', pushed_at: '2026-11-14T12:00:00Z', private: false }
+const sample = { name: 'erick-portfolio', html_url: 'https://github.com/Xit-coder/erick-portfolio', language: 'TypeScript', pushed_at: '2026-11-14T12:00:00Z', private: false }
 async function reduced(page: Page) { await page.emulateMedia({ reducedMotion: 'reduce' }) }
 async function screenshot(page: Page, name: string, fullPage = false) {
   if (evidence) await page.screenshot({ path: evidence + '/' + name + '.png', fullPage, animations: 'disabled' })
@@ -174,14 +174,15 @@ test('contato valida, prepara e copia rascunho sem prometer entrega', async ({ p
 test('GitHub exibe metadados públicos, reutiliza cache e trata indisponibilidade', async ({ page }) => {
   await reduced(page)
   let calls = 0
-  await page.route(github, async route => { calls++; await route.fulfill({ json: [sample, { ...sample, name: 'privado', private: true }] }) })
+  await page.route(github, async route => { calls++; await route.fulfill({ json: [sample, { ...sample, name: 'Code-Atlas', html_url: 'https://github.com/Xit-coder/Code-Atlas' }, { ...sample, name: 'privado', private: true }] }) })
   await page.goto('/#projetos')
   await page.getByText('Atividade no GitHub', { exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Code-Atlas', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'erick-portfolio', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Code-Atlas' })).toHaveCount(0)
   await expect(page.getByRole('link', { name: 'privado' })).toHaveCount(0)
   await page.reload()
   await page.getByText('Atividade no GitHub', { exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Code-Atlas', exact: true })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'erick-portfolio', exact: true })).toBeVisible()
   expect(calls).toBe(1)
   await page.evaluate(() => localStorage.removeItem('eh-github-v1'))
   await page.unroute(github)
@@ -196,7 +197,7 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error' && !message.text().includes('404')) errors.push(message.text()) })
   await page.route(github, route => route.fulfill({ json: [sample] }))
-  for (const slug of ['verta', 'linkflow', 'codeatlas', 'discord-bot-premium', 'colombia-unveiled']) {
+  for (const slug of ['verta', 'linkflow', 'prumo', 'discord-bot-premium', 'colombia-unveiled']) {
     const response = await page.goto('/projetos/' + slug + '/')
     expect(response?.ok()).toBe(true)
     await expect(page.locator('main h1')).toBeVisible()
@@ -206,9 +207,16 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
   }
   await page.goto('/projetos/linkflow/')
   await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://linkflow-ecl.pages.dev')
-  await page.goto('/projetos/codeatlas/')
+  expect((await request.get('/projetos/codeatlas/')).status()).toBe(404)
+  const sitemap = await (await request.get('/sitemap.xml')).text()
+  expect(sitemap).not.toContain('/projetos/codeatlas/')
+  await page.goto('/#experiencia')
+  await page.getByRole('link', { name: 'Prumo' }).click()
+  await expect(page).toHaveURL(/projetos\/prumo\/$/)
+  await page.getByRole('button', { name: 'Próxima captura' }).click()
+  await expect(page.locator('.gallery-image img')).toHaveAttribute('src', '/media/prumo-gastos.webp')
   await expect(page.getByRole('link', { name: 'Repositório público' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://codeatlas.erickhatano.workers.dev')
+  await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://prumo.erickhatano.workers.dev/')
   expect(errors).toEqual([])
   const missing = await page.goto(invalid)
   expect(missing?.status()).toBe(404)
@@ -295,7 +303,7 @@ test('a janela se move, maximiza e volta da barra de tarefas', async ({ page }) 
 test('pastas mostram a prévia de cada projeto e abrem o estudo de caso', async ({page}) => {
   await reduced(page)
   await page.goto('/#projetos')
-  for (const name of ['VÉRTA', 'Bot Discord Premium', 'Colombia Unveiled', 'CodeAtlas', 'LinkFlow']) {
+  for (const name of ['VÉRTA', 'Bot Discord Premium', 'Colombia Unveiled', 'Prumo', 'LinkFlow']) {
     await page.getByRole('button', {name, exact:true}).click()
     await expect(page.locator('.preview h3')).toHaveText(name)
     await expect.poll(()=>page.locator('.preview img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0)
@@ -311,9 +319,9 @@ test('o HTML pré-renderizado mantém conteúdo e links com JavaScript desligado
     await page.goto('/')
     await expect(page.getByRole('heading', { name: 'Erick Hatano' })).toBeVisible()
     await expect(page.getByRole('button', { name: 'Preparar mensagem' })).toBeDisabled()
-    const link = page.getByRole('link', { name: 'Ver projeto CodeAtlas' })
+    const link = page.getByRole('link', { name: 'Ver projeto Prumo' })
     await link.click()
-    await expect(page.getByRole('heading', { name: 'CodeAtlas', level: 1 })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Prumo', level: 1 })).toBeVisible()
     await expect(page.getByRole('link', { name: 'Ver demonstração' })).toBeVisible()
   } finally { await context.close() }
 })

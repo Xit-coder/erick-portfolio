@@ -13,7 +13,6 @@ export const sections = [
 ] as const
 export const lab = [
   { name: 'Bot de Telegram', description: 'Automação de comandos e notificações em conversas.', status: 'Planejado' },
-  { name: 'Dashboard financeiro', description: 'Visão de receitas, despesas e evolução do saldo.', status: 'Planejado' },
   { name: 'Gerenciamento de estoque', description: 'Controle de entradas, saídas e disponibilidade.', status: 'Planejado' },
 ] as const
 

@@ -2,13 +2,17 @@ import { readStorage, writeStorage } from './browser'
 
 export type Repo = { name: string; html_url: string; language: string | null; pushed_at: string }
 const key = 'eh-github-v1'
+const visibleRepo = (repo: Repo) => !/^code[-_]?atlas$/i.test(repo.name)
 const ttl = 30 * 60 * 1000
 
 export async function loadGitHub(signal: AbortSignal) {
   let cached: { at: number; repos: Repo[] } | undefined
   try {
     const raw = readStorage(key)
-    if (raw) cached = JSON.parse(raw)
+    if (raw) {
+      const saved = JSON.parse(raw)
+      cached = { at: saved.at, repos: saved.repos.filter(visibleRepo) }
+    }
   } catch {}
   if (cached && Date.now() - cached.at < ttl) return { repos: cached.repos, stale: false }
   const retryAt = Number(readStorage(key + '-retry'))
@@ -26,7 +30,7 @@ export async function loadGitHub(signal: AbortSignal) {
       throw new Error('GitHub indisponível')
     }
     const raw: (Repo & { private: boolean })[] = await response.json()
-    const repos = raw.filter(repo => !repo.private && /^https:\/\/github\.com\/Xit-coder\//i.test(repo.html_url))
+    const repos = raw.filter(repo => !repo.private && visibleRepo(repo) && /^https:\/\/github\.com\/Xit-coder\//i.test(repo.html_url))
       .slice(0, 4).map(({ name, html_url, language, pushed_at }) => ({ name, html_url, language, pushed_at }))
     writeStorage(key, JSON.stringify({ at: Date.now(), repos }))
     return { repos, stale: false }

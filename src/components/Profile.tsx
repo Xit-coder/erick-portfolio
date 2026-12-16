@@ -13,7 +13,7 @@ const skillIcons: Record<string, typeof Code2> = {
 }
 const experience = [
   { slug: 'verta', name: 'VÉRTA', role: 'Integrei o catálogo à API em Java com Spring Boot e trabalhei na autenticação de empresas e startups.' },
-  { slug: 'codeatlas', name: 'CodeAtlas', role: 'Implementei a consulta de metadados de repositórios do GitHub e publiquei a API no Cloudflare Workers.' },
+  { slug: 'prumo', name: 'Prumo', role: 'Desenvolvi um painel de orçamento que cruza o salário com os vencimentos e mostra quando o dinheiro pode faltar antes do próximo pagamento.' },
   { slug: 'colombia-unveiled', name: 'Colombia Unveiled', role: 'Em equipe, criei uma revista interativa sobre a Colômbia com um modo de apresentação para a sala de aula.' },
 ]
 
