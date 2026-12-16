@@ -1,7 +1,6 @@
-import { ArrowUp, RotateCcw, Settings2 } from 'lucide-react'
 import { Component, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, Route, Routes, useLocation } from 'react-router-dom'
-import { Brand, Header } from './components/Header'
+import { Desktop } from './components/Desktop'
 import Intro, { IntroPreview } from './components/Intro'
 import { pageMetadata } from './data/seo'
 import { prefersReducedMotion, readStorage, writeStorage } from './lib/browser'
@@ -38,7 +37,7 @@ export function App() {
   const toggleTheme = useCallback(() => {
     const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light'
     document.documentElement.dataset.theme = next
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f5f8ff' : '#060b16')
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', next === 'light' ? '#f5f8ff' : '#10182f')
     writeStorage('portfolio-theme', next)
     setTheme(next)
   }, [])
@@ -75,20 +74,13 @@ export function App() {
 
   return <>
     <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
-    <Header theme={theme} toggleTheme={toggleTheme} open={setPanel}/>
-    <Routes>
-      <Route path="/" element={<Home introActive={intro !== null}/>}/>
-      <Route path="/projetos/:slug" element={<ProjectPage/>}/>
-      <Route path="*" element={<NotFound/>}/>
-    </Routes>
-    <footer className="footer">
-      <div className="shell footer-inner">
-        <Brand/>
-        <div><button className="icon-button" aria-label="Configurações" onClick={() => setPanel('settings')}><Settings2 size={18}/></button>
-          <button className="text-link" onClick={replayIntro}><RotateCcw size={16}/> Reproduzir introdução</button>
-          <Link className="icon-button" to="/#inicio" aria-label="Voltar ao início"><ArrowUp size={19}/></Link></div>
-      </div>
-    </footer>
+    <Desktop theme={theme} toggleTheme={toggleTheme} open={setPanel} replayIntro={replayIntro} suspended={intro !== null}>
+      <Routes>
+        <Route path="/" element={<Home/>}/>
+        <Route path="/projetos/:slug" element={<ProjectPage/>}/>
+        <Route path="*" element={<NotFound/>}/>
+      </Routes>
+    </Desktop>
     {feedback && <div className="toast" role="status">{feedback}</div>}
     {intro === 'playing' && <ToolBoundary onFailure={introUnavailable}>
       <Intro close={finishIntro} unavailable={introUnavailable}/>

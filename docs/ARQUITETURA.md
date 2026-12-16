@@ -6,7 +6,7 @@
 | --- | --- |
 | `src/App.tsx` | Rotas, tema, introdução opcional e ferramentas globais. |
 | `src/pages/` | Página inicial, estudos de caso e erro 404. |
-| `src/components/` | Cabeçalho, galeria, formulário, cena em pixel art, menu de comandos, identidade e atividade do GitHub. |
+| `src/components/` | Área de trabalho, galeria, formulário, cena em pixel art, menu de comandos e atividade do GitHub. |
 | `src/data/` | Perfil, projetos, tecnologias, DevLab e metadados. |
 | `src/lib/` | Navegação, animações, busca, armazenamento e GitHub. |
 | `public/` | Fontes e licenças, mídias locais, favicon e cabeçalhos de cache. |
@@ -15,15 +15,17 @@
 
 React e TypeScript operam sobre rotas do React Router. O Vite gera os arquivos para navegador e um módulo usado apenas durante a pré-renderização. `scripts/prerender.mjs` gera HTML para a página inicial, os estudos de caso e a página de erro. Esse HTML é entregue com títulos, descrições e conteúdo para leitura e indexação. A hidratação ativa as interações. O Cloudflare Pages serve apenas arquivos estáticos.
 
-Plus Jakarta Sans e IBM Plex Sans dão a voz editorial à interface. JetBrains Mono identifica a função, as tecnologias e os trechos de código. As fontes e capturas WebP são locais. As cores, o cabeçalho e os controles compartilhados ficam em `layout.css`. A vitrine e a abertura têm folhas de estilo próprias. Simple Icons e Devicon fornecem as marcas das tecnologias, e Lucide fornece os ícones de interface. [Devicon](https://github.com/devicons/devicon)
+Pixelify Sans identifica as janelas e os títulos. JetBrains Mono aparece nos menus, IBM Plex Sans nos parágrafos e Plus Jakarta Sans nos subtítulos. As fontes, suas licenças e as capturas estão em `public/`. Os ícones da área de trabalho são SVGs locais em `PixelIcon.tsx`. Simple Icons e Devicon fornecem as marcas das tecnologias, e Lucide fornece os ícones dos controles.
 
-## Animação e ferramentas
+## Janelas e movimento
 
-A página inicial abre diretamente na apresentação. `NightScene.tsx` sobrepõe elementos SVG à ilustração `public/media/noite.webp` ou à versão compacta `noite-860.webp` na mesma proporção. `home.css` anima estrelas, luzes dos prédios, código e vapor. A cena começa pausada quando o navegador indica preferência por movimento reduzido e suspende as animações quando sai da tela.
+`Desktop.tsx` coordena uma janela por vez, o menu Iniciar, a barra de tarefas e o relógio local. A seção ativa acompanha o fragmento da URL, inclusive links para tecnologias específicas. Os estudos têm rotas próprias. A janela pode ser arrastada em telas maiores, com limites definidos pela área disponível. `desktop.css` inclui a apresentação linear para navegadores sem JavaScript.
 
-A introdução em tela cheia é opcional. O rodapé, as configurações e a busca abrem `Intro.tsx`, que carrega GSAP sob demanda. É possível pular com o botão ou com Escape. Em movimento reduzido, a introdução exibe um quadro estático.
+`NightScene.tsx` sobrepõe estrelas em SVG à paisagem em pixels de `public/media/hatano.png`. A preferência de movimento reduzido inicia a cena pausada. O botão na barra de tarefas controla a cena e a animação do monitor.
 
-`ProjectList.tsx` compartilha os filtros de categoria, tecnologia e status entre grade e lista. `navigation.ts` usa Intersection Observer e Web Animations para as transições durante a rolagem.
+A introdução em tela cheia é opcional. A barra de tarefas, as configurações e a busca abrem `Intro.tsx`, que carrega GSAP sob demanda. É possível pular com o botão ou com Escape. Em movimento reduzido, a introdução exibe um quadro estático.
+
+`ProjectList.tsx` compartilha os filtros de categoria, tecnologia e status entre pastas, grade e lista. `navigation.ts` usa Intersection Observer e Web Animations para as transições durante a rolagem.
 
 O menu de busca encontra projetos, tecnologias e ações como tema e reprodução da abertura. Aceita Ctrl + K ou Cmd + K, setas, Enter e Escape.
 

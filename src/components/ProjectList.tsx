@@ -1,5 +1,6 @@
-import { useState } from 'react'
-import { ArrowUpRight, LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { ArrowUpRight, Columns2, LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
+import { PixelIcon } from './PixelIcon'
 import { Link } from 'react-router-dom'
 import { filterProjects, projectPath, projects, shotPath, type Project } from '../data/projects'
 
@@ -39,23 +40,50 @@ function ShowcaseProject({ project }: { project: Project }) {
   </Link>
 }
 
+function Explorer({ items }: { items: Project[] }) {
+  const [selection, select] = useState('')
+  const current = items.find(project => project.slug === selection) || items[0]
+  const shot = current.shots[0]
+  return <div className="explorer">
+    <div className="files" role="group" aria-label="Pastas">
+      {items.map(project => <button key={project.slug} aria-pressed={current === project} onClick={()=>select(project.slug)}>
+        <PixelIcon name="projetos"/>{project.name}
+      </button>)}
+    </div>
+    <article className="preview" key={current.slug}>
+      <Link to={projectPath(current.slug)} aria-label={'Ver projeto ' + current.name}>
+        <img alt={shot.alt} src={shotPath(shot.file)} width="1200" height="675"/>
+      </Link>
+      <h3>{current.name}</h3>
+      <p>{current.summary}</p>
+      <p className="stack">{current.stack.slice(0,4).join(' · ')}</p>
+      <div className="preview-actions">
+        <Link className="button primary" to={projectPath(current.slug)}>Abrir projeto <ArrowUpRight size={16}/></Link>
+        {current.demo && <a className="text-link" target="_blank" rel="noreferrer" href={current.demo}>Ver site <ArrowUpRight size={16}/></a>}
+      </div>
+    </article>
+  </div>
+}
+
 export function ProjectList() {
   const [category, setCategory] = useState('')
   const [technology, setTechnology] = useState('')
   const [status, setStatus] = useState('')
   const filtered = filterProjects(projects, category, technology, status)
   const [expanded, setExpanded] = useState(false)
-  const [view, setView] = useState<'grid' | 'list'>('grid')
+  const [view, setView] = useState<'grid' | 'list' | 'explorer'>('grid')
+  useEffect(() => setView('explorer'), [])
   const clear = () => { setCategory(''); setTechnology(''); setStatus('') }
   return <>
     <div className="project-heading" data-reveal>
-      <h2 id="project-title" className="section-title">Projetos em destaque<span className="accent" aria-hidden="true">.</span></h2>
+      <h2 id="project-title" className="section-title">Meus projetos<span className="accent" aria-hidden="true">.</span></h2>
       <button className="filter-toggle" type="button" aria-expanded={expanded} aria-controls="project-filters" onClick={() => setExpanded(!expanded)}>
         <SlidersHorizontal size={16} aria-hidden="true"/> <span>Filtrar projetos</span>{(category || technology || status) && <b>{filtered.length}</b>}
       </button>
       <div className="view-mode" role="group" aria-label="Exibição dos projetos">
-        <button type="button" aria-label="Exibir em grade" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><LayoutGrid size={18}/></button>
-        <button type="button" aria-label="Exibir em lista" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={20}/></button>
+        <button type="button" title="Pastas" aria-label="Exibir em pastas" aria-pressed={view === 'explorer'} onClick={() => setView('explorer')}><Columns2 size={18}/></button>
+        <button type="button" title="Grade" aria-label="Exibir em grade" aria-pressed={view === 'grid'} onClick={() => setView('grid')}><LayoutGrid size={18}/></button>
+        <button type="button" title="Lista" aria-label="Exibir em lista" aria-pressed={view === 'list'} onClick={() => setView('list')}><List size={20}/></button>
       </div>
       <div className="filters" id="project-filters" hidden={!expanded}>
         <div className="filter-categories" role="group" aria-label="Filtrar por categoria">
@@ -74,7 +102,7 @@ export function ProjectList() {
       </div>
     </div>
     <p className="sr-only" role="status">{filtered.length} projetos encontrados</p>
-    {filtered.length ? <ul className="project-showcase" data-view={view} aria-label="Projetos em destaque">
+    {filtered.length ? view === 'explorer' ? <Explorer items={filtered}/> : <ul className="project-showcase" data-view={view} aria-label="Projetos em destaque">
       {filtered.map((project) => <li key={project.slug} data-reveal>
         <ShowcaseProject project={project}/>
       </li>)}

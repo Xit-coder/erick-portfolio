@@ -4,7 +4,7 @@ import { extname, resolve, sep } from 'node:path'
 import { gzipSync } from 'node:zlib'
 
 const mime = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.json': 'application/json',
-  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.xml': 'application/xml', '.txt': 'text/plain' }
+  '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.xml': 'application/xml', '.txt': 'text/plain' }
 const root = resolve('dist')
 const compressed = new Map()
 const port = Number(process.env.EH_TEST_PORT || 4173)

@@ -9,8 +9,8 @@ export type Project = {
 export const projects: Project[] = [
   {
     slug: 'verta', name: 'VÉRTA', category: 'Full Stack', status: 'Em desenvolvimento',
-    summary: 'Marketplace B2B que conecta empresas, startups e oportunidades de negócios.',
-    overview: 'A VÉRTA reúne a descoberta de soluções empresariais e as conversas entre empresas e startups em um mesmo ambiente.',
+    summary: 'Um catálogo onde empresas encontram soluções de startups e negociam propostas.',
+    overview: 'Na VÉRTA, uma startup publica uma solução e uma empresa pode encontrá-la no catálogo, pedir uma proposta e marcar uma reunião. Trabalhei na ligação entre o catálogo e a API.',
     problem: 'Encontrar fornecedores adequados e levar uma negociação adiante exige organizar informações que costumam ficar dispersas.',
     solution: 'Reunir catálogo, autenticação, perfis de empresa e startup, propostas e comunicação em uma aplicação com áreas dedicadas a cada papel.',
     architecture: 'Interface em HTML, CSS e JavaScript, API REST em Spring Boot e persistência com JPA. O desenvolvimento local usa H2. O perfil de produção prevê PostgreSQL com migrações Flyway.',
@@ -28,8 +28,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'linkflow', name: 'LinkFlow', category: 'Full Stack', status: 'Publicado',
-    summary: 'Plataforma SaaS para encurtar, organizar e monitorar links.',
-    overview: 'A LinkFlow centraliza o gerenciamento de URLs, estatísticas de acessos e QR Codes em uma plataforma web em português.',
+    summary: 'Links curtos, QR Codes e um painel para acompanhar os cliques de cada campanha.',
+    overview: 'Quem clica em um link curto quer chegar ao destino. Quem criou o link quer saber se a campanha funcionou. No LinkFlow, precisei conciliar essas duas necessidades.',
     problem: 'Links extensos dificultam o compartilhamento, e destinos indisponíveis podem prejudicar campanhas.',
     solution: 'Oferecer encurtamento, personalização, organização por pastas, analytics e monitoramento de destinos.',
     architecture: 'Interface React e TypeScript, API REST em Node.js e persistência PostgreSQL no Neon, com publicação em Cloudflare Pages e Render.',
@@ -46,8 +46,8 @@ export const projects: Project[] = [
   },
   {
     slug: 'codeatlas', name: 'CodeAtlas', category: 'Ferramentas', status: 'Em desenvolvimento',
-    summary: 'Workspace para explorar a arquitetura de repositórios de código.',
-    overview: 'A primeira versão do CodeAtlas valida a inspeção de origem e a disponibilidade da infraestrutura do workspace.',
+    summary: 'Uma ferramenta que lê os dados de um repositório do GitHub e identifica o último commit da branch principal.',
+    overview: 'Qual versão do código estou olhando? Comecei o CodeAtlas por essa pergunta. A primeira versão consulta o GitHub para identificar o repositório, a branch padrão e o commit atual.',
     problem: 'Entender o ponto de entrada e a estrutura de um projeto novo costuma exigir várias consultas manuais.',
     solution: 'Na Fase 0, o workspace inspeciona metadados reais de repositórios GitHub e identifica o commit da branch padrão. A análise do código é prevista para fases posteriores.',
     architecture: 'Interface React e TypeScript com Vite e Tailwind CSS. API Hono em Cloudflare Workers, com diagnóstico PostgreSQL e migrações transacionais no Neon.',
@@ -66,7 +66,7 @@ export const projects: Project[] = [
   {
     slug: 'discord-bot-premium', name: 'Bot Discord Premium', category: 'Automação', status: 'Em desenvolvimento',
     summary: 'Moderação, tickets e automações para comunidades no Discord.',
-    overview: 'Projeto de bot com comandos de gerenciamento, automações de comunidade e licenciamento por servidor.',
+    overview: 'No Discord, a mesma pessoa pode moderar uma comunidade e ser apenas visitante em outra. O bot verifica as permissões em cada servidor antes de executar os comandos.',
     problem: 'Manter uma comunidade organizada demanda repetir tarefas de moderação, atendimento e configuração.',
     solution: 'Concentrar as tarefas em comandos do Discord e oferecer uma interface web para consultar os servidores autorizados.',
     architecture: 'Bot em Python e discord.py, dashboard FastAPI, persistência com SQLAlchemy e módulo de autenticação Discord OAuth, desativado na versão revisada.',
@@ -82,7 +82,7 @@ export const projects: Project[] = [
   {
     slug: 'colombia-unveiled', name: 'Colombia Unveiled', category: 'Front-end', status: 'Publicado',
     summary: 'Revista digital interativa de turismo e cultura colombiana.',
-    overview: 'Projeto em grupo criado para apresentar a Colômbia em inglês, como revista digital e material de apresentação.',
+    overview: 'Para um trabalho em grupo, precisávamos apresentar a Colômbia em inglês. Fizemos uma revista que dá para ler no celular e usar como apresentação em sala, com notas para quem está falando.',
     problem: 'O mesmo conteúdo precisava funcionar para a leitura individual e para uma apresentação em sala.',
     solution: 'Criar uma revista responsiva com roteiro, destinos e questionários, acompanhada de um conjunto de slides com notas para quem apresenta.',
     architecture: 'HTML semântico, CSS responsivo e módulos JavaScript para navegação, slides e quiz. Um service worker prepara os recursos para uso offline.',

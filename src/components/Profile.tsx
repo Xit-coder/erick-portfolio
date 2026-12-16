@@ -35,7 +35,7 @@ export function Profile() {
         <p className="about-lead">Sou Erick Hatano, estudante de Tecnologia da Informação. Gosto de entender o que acontece entre um clique e a resposta que aparece na tela.</p>
         <p>No <Link to={projectPath('linkflow')}>LinkFlow</Link>, por exemplo, precisei registrar cada acesso sem atrasar o redirecionamento de quem clicou no link. É esse tipo de problema que me faz querer trabalhar tanto na interface quanto na API e no banco de dados.</p>
       </div>
-      <DesktopIllustration/>
+      <Link className="button secondary" to="/#experiencia">Minha experiência <ArrowUpRight size={16}/></Link>
     </section>
 
     <section className="profile-grid" id="tecnologias" aria-labelledby="tech-title">
@@ -76,7 +76,7 @@ export function Profile() {
   </div>
 }
 
-function DesktopIllustration() {
+export function DesktopIllustration() {
   return <svg className="desktop-art" aria-hidden="true" data-reveal viewBox="0 0 160 106" shapeRendering="crispEdges">
     <defs>
       <linearGradient id="case-blue" x2="0" y2="1">
@@ -111,8 +111,11 @@ function DesktopIllustration() {
     <path fill="url(#crt-screen)" d="M52 19h43v2h3v3h2v27h-2v3h-3v2H52v-2h-2v-3h-2V24h2v-3h2z"/>
     <path fill="url(#crt-lines)" d="M50 22h48v31H50z"/>
     <path fill="#1b6ac1" d="M53 22h14v1H53zM51 24h2v5h-2zM92 52h4v-3h1v4h-5z"/>
-    <path fill="#5df6ff" d="M62 31h4v8h-4zM82 31h4v8h-4zM68 42h2v2h8v-2h2v3h-2v1h-8v-1h-2zM95 60h4v2h-4zM49 76h4v1h-4z"/>
-    <path fill="#d4fdff" d="M62 31h3v2h-3zM82 31h3v2h-3z"/>
+    <path fill="#5df6ff" d="M68 42h2v2h8v-2h2v3h-2v1h-8v-1h-2zM95 60h4v2h-4zM49 76h4v1h-4z"/>
+    <g className="crt-eyes">
+      <path fill="#5df6ff" d="M62 31h4v8h-4zM82 31h4v8h-4z"/>
+      <path fill="#d4fdff" d="M62 31h3v2h-3zM82 31h3v2h-3z"/>
+    </g>
     <path fill="#ff82ce" d="M57 41h6v2h-6zM85 41h6v2h-6zM55 76h3v1h-3z"/>
     <path fill="#0a143d" d="M48 60h12v2H48zM79 60h6v2h-6zM87 60h6v2h-6z"/>
     {/* Teclado */}

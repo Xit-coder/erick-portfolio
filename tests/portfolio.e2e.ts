@@ -84,6 +84,7 @@ test('filtra projetos, navega para o estudo de caso e opera a galeria', async ({
   await page.goto('/')
   await page.getByRole('link', { name: 'Ver projetos', exact: true }).click()
   await expect(page).toHaveURL(/#projetos$/)
+  await page.getByRole('button', { name:'Exibir em grade' }).click()
   const rows = page.getByRole('list', { name: 'Projetos em destaque' }).getByRole('link')
   await expect(rows).toHaveCount(5)
   await expect(rows.first()).toHaveAttribute('href', '/projetos/verta/')
@@ -159,7 +160,7 @@ test('GitHub exibe metadados públicos, reutiliza cache e trata indisponibilidad
   await reduced(page)
   let calls = 0
   await page.route(github, async route => { calls++; await route.fulfill({ json: [sample, { ...sample, name: 'privado', private: true }] }) })
-  await page.goto('/')
+  await page.goto('/#projetos')
   await page.getByText('Atividade no GitHub', { exact: true }).click()
   await expect(page.getByRole('link', { name: 'Code-Atlas', exact: true })).toBeVisible()
   await expect(page.getByRole('link', { name: 'privado' })).toHaveCount(0)
@@ -212,7 +213,8 @@ for (const width of [320, 360, 390, 768, 1024, 1366, 1920, 2560]) {
     await expect.poll(() => image.evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width)
     await screenshot(page, 'inicio-' + width, [390, 1366].includes(width))
-    if (width <= 980) await page.getByRole('button', { name: 'Abrir menu', exact: true }).click()
+    const content = page.locator('.window-content')
+    expect(await content.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true)
     await page.getByRole('navigation').getByRole('link', { name: 'Sobre mim' }).click()
     await expect(page).toHaveURL(/#sobre$/)
     await page.goto('/projetos/colombia-unveiled/')
@@ -253,21 +255,38 @@ test('o conteúdo continua navegável quando o módulo de animação falha', asy
   await expect(page.getByRole('link', { name: 'Ver projeto VÉRTA' })).toBeVisible()
 })
 
-test('as seções são reveladas na rolagem sem prender a navegação', async ({ page }) => {
-  await page.emulateMedia({ reducedMotion: 'no-preference' })
-  await page.addInitScript(() => {
-    const animate = Element.prototype.animate
-    Element.prototype.animate = function (...args) {
-      if (this.closest('#sobre') && this.hasAttribute('data-reveal')) this.setAttribute('data-motion-tested', 'true')
-      return animate.apply(this, args)
-    }
-  })
+test('a janela se move, maximiza e volta da barra de tarefas', async ({ page }) => {
+  await reduced(page)
   await page.goto('/')
-  await page.evaluate(() => {
-    const about = document.querySelector('#sobre')!
-    window.scrollTo(0, about.getBoundingClientRect().top + scrollY - innerHeight * .65)
-  })
-  await expect(page.locator('#sobre [data-motion-tested]').first()).toBeVisible()
+  const bar = page.locator('.titlebar')
+  const box = await bar.boundingBox()
+  await page.mouse.move(box!.x+80, box!.y+10)
+  await page.mouse.down()
+  await page.mouse.move(box!.x+160, box!.y+60)
+  await page.mouse.up()
+  expect((await bar.boundingBox())!.x).toBeCloseTo(box!.x+80, 0)
+  await page.getByRole('button',{name:'Maximizar janela'}).click()
+  expect((await bar.boundingBox())!.width).toBeGreaterThan(box!.width)
+  await page.getByRole('button',{name:'Restaurar tamanho'}).click()
+  await page.getByRole('button',{name:'Minimizar janela'}).click()
+  await expect(bar).toBeHidden()
+  await page.getByRole('button',{name:'Restaurar janela'}).click()
+  await expect(bar).toBeVisible()
+  await page.getByRole('link',{name:'Ver projetos'}).click()
+  await page.getByRole('button',{name:'Fechar janela'}).click()
+  await expect(page.locator('#inicio')).toBeVisible()
+})
+
+test('pastas mostram a prévia de cada projeto e abrem o estudo de caso', async ({page}) => {
+  await reduced(page)
+  await page.goto('/#projetos')
+  for (const name of ['VÉRTA', 'Bot Discord Premium', 'Colombia Unveiled', 'CodeAtlas', 'LinkFlow']) {
+    await page.getByRole('button', {name, exact:true}).click()
+    await expect(page.locator('.preview h3')).toHaveText(name)
+    await expect.poll(()=>page.locator('.preview img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0)
+  }
+  await page.getByRole('link',{name:'Abrir projeto'}).click()
+  await expect(page).toHaveURL(/projetos\/linkflow\/$/)
 })
 
 test('o HTML pré-renderizado mantém conteúdo e links com JavaScript desligado', async ({ browser, baseURL }) => {
@@ -287,6 +306,7 @@ test('o HTML pré-renderizado mantém conteúdo e links com JavaScript desligado
 test('galeria e lista preservam filtros e atalhos para os estudos', async ({ page }) => {
   await reduced(page)
   await page.goto('/#projetos')
+  await page.getByRole('button', { name:'Exibir em grade' }).click()
   const cards = page.locator('.project-showcase > li')
   await expect(cards).toHaveCount(5)
   const row = (i: number) => cards.nth(i).evaluate(node => node.getBoundingClientRect().y)
@@ -304,8 +324,8 @@ test('galeria e lista preservam filtros e atalhos para os estudos', async ({ pag
 
 test('atalhos e seção de contato usam os canais de Erick', async ({ page }) => {
   await reduced(page)
-  await page.goto('/')
   for (const id of ['inicio', 'contato']) {
+    await page.goto('/#' + id)
     const section = page.locator('#' + id)
     for (const [name, url] of [
       ['WhatsApp', 'https://wa.me/5511993687839'],
@@ -324,7 +344,7 @@ test('menu móvel permite navegar pelo teclado e abrir a busca', async ({ page }
   const toggle = page.locator('#menu-toggle')
   await toggle.focus()
   await page.keyboard.press('Enter')
-  const nav = page.getByRole('navigation')
+  const nav = page.getByRole('navigation', {name:'Iniciar'})
   await expect(nav.getByRole('link', { name: 'Início' })).toBeFocused()
   await page.keyboard.press('Tab')
   await expect(nav.getByRole('link', { name: 'Projetos' })).toBeFocused()
@@ -335,5 +355,5 @@ test('menu móvel permite navegar pelo teclado e abrir a busca', async ({ page }
   await expect(page.getByRole('combobox')).toBeFocused()
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Contato', exact: true }).click()
-  await expect(page.locator('.header-contact')).toHaveAttribute('aria-current', 'location')
+  await expect(page.locator('.shortcuts a[href="/#contato"]')).toHaveAttribute('aria-current', 'location')
 })
