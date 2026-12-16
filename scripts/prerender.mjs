@@ -12,6 +12,18 @@ const attr = (key, name, value) => '<meta ' + key + '="' + name + '" content="' 
 const localImage = '/media/erick-hatano-og.jpg'
 const sitemap = []
 
+// Replace the retired page on both static hosts so old bookmarks open the gallery.
+const retired = 'dist/projetos/codeatlas'
+await mkdir(retired, { recursive: true })
+await writeFile(join(retired, 'index.html'), `<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta http-equiv="refresh" content="0;url=/#projetos">
+<title>Projetos | Erick Hatano</title>
+<a href="/#projetos">Ver todos os projetos</a>
+</html>`)
+
 for (const route of routes) {
   const page = metadata(route)
   const image = origin + localImage
