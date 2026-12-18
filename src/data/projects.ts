@@ -19,12 +19,12 @@ export const projects: Project[] = [
     stack: ['Java', 'Spring Boot', 'JavaScript', 'HTML', 'CSS', 'PostgreSQL', 'Neon', 'Flyway'],
     features: ['Marketplace e catálogo de produtos e serviços', 'Autenticação e papéis de empresa, startup e administração', 'Painéis administrativos e por perfil', 'Conversas, notificações, propostas e reuniões'],
     shots: [
-      { file: 'verta-home', label: 'Página inicial', alt: 'Página inicial do VÉRTA Marketplace' },
-      { file: 'verta-catalog', label: 'Catálogo', alt: 'Catálogo do VÉRTA com filtros e soluções cadastradas' },
-      { file: 'verta-dashboard', label: 'Painel de startup', alt: 'Painel da startup de demonstração no VÉRTA' },
+      { file: 'verta-inicio', label: 'Página inicial', alt: 'Página inicial da VÉRTA com destaque para soluções empresariais' },
+      { file: 'verta-catalogo', label: 'Catálogo', alt: 'Catálogo do VÉRTA Marketplace com filtros e soluções de IA corporativa' },
+      { file: 'verta-solucao', label: 'Detalhe da solução', alt: 'VaultGen Knowledge, da Cognivault, com ações para solicitar proposta e agendar reunião' },
     ],
     role: 'Catálogo, autenticação e integração entre interface e API.',
-    note: 'Capturas do ambiente local com dados de demonstração. Código em repositório privado.',
+    note: 'Capturas da homologação da VÉRTA com dados fictícios. Código em repositório privado.',
   },
   {
     slug: 'linkflow', name: 'LinkFlow', category: 'Full Stack', status: 'Publicado',
