@@ -4,7 +4,7 @@ Portfólio de Erick Hatano em forma de área de trabalho retrô. A janela inicia
 
 ## Navegação
 
-- Clique em **Projetos** e escolha uma pasta para ver a captura e as tecnologias. **Abrir projeto** mostra o estudo completo com URL própria. Também há visualizações em grade e lista.
+- Clique em **Projetos** e escolha uma pasta para ver a captura e as tecnologias. **Acessar projeto** abre o site em outra aba. **Detalhes** abre o estudo de caso no portfólio. Para o bot do Discord, **Ver status do painel** abre o aviso de revisão. Também há visualizações em grade e lista.
 - Arraste a barra de título no computador ou use os botões para minimizar, maximizar e fechar. Clique na janela minimizada na barra de tarefas para restaurá-la.
 - Abra **Iniciar** ou use Ctrl + K ou Cmd + K para buscar projetos e tecnologias. A barra de tarefas também permite pausar a animação e trocar de tema.
 - No celular, os atalhos ficam acima da janela e o conteúdo rola dentro dela. Sem JavaScript, as seções aparecem em sequência e os estudos de caso permanecem acessíveis.

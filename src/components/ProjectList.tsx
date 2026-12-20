@@ -8,6 +8,13 @@ const categories = [...new Set(projects.map(project => project.category))]
 const techs = [...new Set(projects.flatMap(project => project.stack))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
 const statuses = [...new Set(projects.map(project => project.status))]
 
+export function ProjectAccess({ project }: { project: Project }) {
+  return <a className="button primary" href={project.demo} target="_blank" rel="noopener noreferrer">
+    {project.accessLabel ?? 'Acessar projeto'} <ArrowUpRight size={17} aria-hidden="true"/>
+    <span className="sr-only"> (abre em nova aba)</span>
+  </a>
+}
+
 export function ProjectCard({ project }: { project: Project }) {
   const shot = project.shots[0]
   return <article data-reveal className="related-project">
@@ -51,16 +58,19 @@ function Explorer({ items }: { items: Project[] }) {
       </button>)}
     </div>
     <article className="preview" key={current.slug}>
+      <div className="preview-header">
+        <h3 aria-live="polite">{current.name}</h3>
+        <div className="preview-actions">
+          <ProjectAccess project={current}/>
+          <Link className="text-link" to={projectPath(current.slug)}>Detalhes</Link>
+        </div>
+      </div>
+      {current.accessNote && <p className="access-note">{current.accessNote}</p>}
       <Link to={projectPath(current.slug)} aria-label={'Ver projeto ' + current.name}>
         <img alt={shot.alt} src={shotPath(shot.file)} width="1200" height="675"/>
       </Link>
-      <h3>{current.name}</h3>
       <p>{current.summary}</p>
       <p className="stack">{current.stack.slice(0,4).join(' · ')}</p>
-      <div className="preview-actions">
-        <Link className="button primary" to={projectPath(current.slug)}>Abrir projeto <ArrowUpRight size={16}/></Link>
-        {current.demo && <a className="text-link" target="_blank" rel="noreferrer" href={current.demo}>Ver site <ArrowUpRight size={16}/></a>}
-      </div>
     </article>
   </div>
 }

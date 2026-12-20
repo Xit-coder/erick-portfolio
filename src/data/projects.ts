@@ -3,7 +3,7 @@ export type Project = {
   slug: string; name: string; category: string; status: string; summary: string
   overview: string; problem: string; solution: string; architecture: string
   challenge: string; lesson: string; stack: string[]; features: string[]; shots: Shot[]
-  repository?: string; demo?: string; role?: string; note: string
+  repository?: string; demo: string; accessLabel?: string; accessNote?: string; aliases?: string[]; role?: string; note: string
 }
 
 export const projects: Project[] = [
@@ -23,6 +23,8 @@ export const projects: Project[] = [
       { file: 'verta-catalogo', label: 'Catálogo', alt: 'Catálogo do VÉRTA Marketplace com filtros e soluções de IA corporativa' },
       { file: 'verta-solucao', label: 'Detalhe da solução', alt: 'VaultGen Knowledge, da Cognivault, com ações para solicitar proposta e agendar reunião' },
     ],
+    demo: 'https://verta-fluxos-homologacao.erickhatano.workers.dev/',
+    accessNote: 'Ambiente de homologação. A primeira visita pode demorar para carregar.',
     role: 'Catálogo, autenticação e integração entre interface e API.',
     note: 'Capturas da homologação da VÉRTA com dados fictícios. Código em repositório privado.',
   },
@@ -43,6 +45,26 @@ export const projects: Project[] = [
     ],
     demo: 'https://linkflow-ecl.pages.dev',
     note: 'Projeto publicado e em evolução. Capturas de verificação do projeto, com dados de teste no painel. Código em repositório privado.',
+  },
+  {
+    slug: 'forja-dev', name: 'Forja Dev', aliases: ['FrogaDev', 'ForjaDev'], category: 'Full Stack', status: 'Publicado',
+    summary: 'Trilhas de Java, engenharia de software e IA com desafios de uma central de chamados fictícia.',
+    overview: 'Como decidir se um chamado é urgente? No Forja Dev, essa pergunta vira um exercício de Java. A mesma central de suporte serve de cenário para estudar engenharia de software e inteligência artificial.',
+    problem: 'Ao estudar assuntos em cursos separados, é difícil perceber como uma regra de negócio, um teste e uma decisão de projeto se relacionam.',
+    solution: 'Organizei três trilhas em torno da mesma central de chamados. Cada aula combina explicações, perguntas comentadas e desafios que o aluno pode revisar com flashcards.',
+    architecture: 'Interface em React e TypeScript com Vite e editor CodeMirror. A API em Java usa Spring Boot e JDBC. O PostgreSQL guarda as tentativas e o progresso, com migrações pelo Flyway.',
+    challenge: 'Permitir que o aluno comece sem cadastro, retome o estudo no mesmo navegador e continue praticando quando o executor de Java estiver indisponível.',
+    lesson: 'Separar a leitura das aulas, os quizzes e a execução do código permite que cada etapa funcione de forma independente.',
+    stack: ['React', 'TypeScript', 'Java', 'Spring Boot', 'PostgreSQL', 'Vite', 'CodeMirror', 'JDBC', 'Flyway'],
+    features: ['Três trilhas com seis aulas cada', 'Editor de Java com enunciados e testes', 'Revisão com flashcards e fichamentos', 'Exercícios para baixar e resolver localmente'],
+    shots: [
+      { file: 'forja-inicio', label: 'Visão geral', alt: 'Painel do Forja Dev com próxima aula, revisões e progresso nas três trilhas' },
+      { file: 'forja-trilhas', label: 'Trilhas de estudo', alt: 'Sequência de seis aulas de Java, de lógica até testes e refatoração' },
+      { file: 'forja-ide', label: 'Editor Java', alt: 'Editor de código com o desafio de classificar a prioridade de um chamado' },
+    ],
+    demo: 'https://forja-dev.erickhatano.workers.dev/',
+    role: 'Desenvolvimento da plataforma de estudos, dos desafios e do acompanhamento de progresso.',
+    note: 'Comece sem cadastro. O progresso fica associado ao navegador. Para executar os desafios quando o executor estiver indisponível, baixe os exercícios e use o JDK 21.',
   },
   {
     slug: 'prumo', name: 'Prumo', category: 'Full Stack', status: 'Em homologação',
@@ -77,7 +99,10 @@ export const projects: Project[] = [
     shots: [
       { file: 'discord-home', label: 'Página do bot', alt: 'Página inicial real do Bot Discord Premium' },
     ],
-    note: 'Captura local da página pública. O painel possui implementação de consulta, mas permanece indisponível no estado atual do código.',
+    demo: 'https://discord-premium-staging.erickhatano.workers.dev/',
+    accessLabel: 'Ver status do painel',
+    accessNote: 'O acesso ao painel e o login estão em revisão.',
+    note: 'Captura da versão local. A página pública informa o estado do painel.',
   },
   {
     slug: 'colombia-unveiled', name: 'Colombia Unveiled', category: 'Front-end', status: 'Publicado',

@@ -42,7 +42,7 @@ O menu de busca encontra projetos, tecnologias e ações como tema e reproduçã
 O projeto Pages `erick-hatano-portfolio` usa `main` como branch de produção. O fluxo legado `validate-violet.yml` só roda automaticamente na branch `feat/portfolio-violet-experience`.
 
 1. Execute as verificações descritas no README. Gere o build de homologação com `SITE_URL=`.
-2. Envie `dist/` como preview no projeto existente e verifique a abertura, os cinco estudos de caso e o HTTP 404 na URL gerada.
+2. Envie `dist/` como preview no projeto existente e verifique a abertura, os seis estudos de caso e o HTTP 404 na URL gerada.
 3. Integre a versão validada à `main` e gere o build com `SITE_URL=https://erick-hatano-portfolio.pages.dev`. Publique no mesmo projeto pela branch `main`.
 4. Confira a URL pública, a rota de um estudo acessada diretamente, o sitemap e os cabeçalhos. As páginas de homologação usam `noindex`.
 

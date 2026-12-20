@@ -101,7 +101,7 @@ test('filtra projetos, navega para o estudo de caso e opera a galeria', async ({
   await expect(page).toHaveURL(/#projetos$/)
   await page.getByRole('button', { name:'Exibir em grade' }).click()
   const rows = page.getByRole('list', { name: 'Projetos em destaque' }).getByRole('link')
-  await expect(rows).toHaveCount(5)
+  await expect(rows).toHaveCount(6)
   await expect(rows.first()).toHaveAttribute('href', '/projetos/verta/')
   await expect(rows.nth(1)).toHaveAttribute('href', '/projetos/linkflow/')
   await rows.nth(1).focus()
@@ -138,6 +138,8 @@ test('menu de comandos busca com teclado por projetos e tecnologias', async ({ p
   await page.goto('/')
   await page.keyboard.press('Control+k')
   const search = page.getByRole('combobox', { name: 'Buscar comandos' })
+  await search.fill('FrogaDev')
+  await expect(page.getByRole('option', { name: /Forja Dev/ })).toBeVisible()
   await search.fill('verta')
   await expect(page.getByRole('option', { name: /VÉRTA/ })).toBeVisible()
   await screenshot(page, 'menu-de-comandos')
@@ -197,7 +199,7 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
   page.on('pageerror', error => errors.push(error.message))
   page.on('console', message => { if (message.type() === 'error' && !message.text().includes('404')) errors.push(message.text()) })
   await page.route(github, route => route.fulfill({ json: [sample] }))
-  for (const slug of ['verta', 'linkflow', 'prumo', 'discord-bot-premium', 'colombia-unveiled']) {
+  for (const slug of ['verta', 'linkflow', 'forja-dev', 'prumo', 'discord-bot-premium', 'colombia-unveiled']) {
     const response = await page.goto('/projetos/' + slug + '/')
     expect(response?.ok()).toBe(true)
     await expect(page.locator('main h1')).toBeVisible()
@@ -206,7 +208,7 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
     for (const url of images) expect((await request.get(url!)).ok(), url!).toBe(true)
   }
   await page.goto('/projetos/linkflow/')
-  await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://linkflow-ecl.pages.dev')
+  await expect(page.getByRole('link', { name: 'Acessar projeto' })).toHaveAttribute('href', 'https://linkflow-ecl.pages.dev')
   await page.goto('/projetos/codeatlas/')
   await expect(page).toHaveURL(/\/#projetos$/)
   await expect(page.getByRole('button', { name: 'Prumo', exact: true })).toBeVisible()
@@ -218,7 +220,7 @@ test('links públicos, imagens e rotas de erro funcionam no build', async ({ pag
   await page.getByRole('button', { name: 'Próxima captura' }).click()
   await expect(page.locator('.gallery-image img')).toHaveAttribute('src', '/media/prumo-gastos.webp')
   await expect(page.getByRole('link', { name: 'Repositório público' })).toHaveCount(0)
-  await expect(page.getByRole('link', { name: 'Ver demonstração' })).toHaveAttribute('href', 'https://prumo.erickhatano.workers.dev/')
+  await expect(page.getByRole('link', { name: 'Acessar projeto' })).toHaveAttribute('href', 'https://prumo.erickhatano.workers.dev/')
   expect(errors).toEqual([])
   const missing = await page.goto(invalid)
   expect(missing?.status()).toBe(404)
@@ -305,12 +307,12 @@ test('a janela se move, maximiza e volta da barra de tarefas', async ({ page }) 
 test('pastas mostram a prévia de cada projeto e abrem o estudo de caso', async ({page}) => {
   await reduced(page)
   await page.goto('/#projetos')
-  for (const name of ['VÉRTA', 'Bot Discord Premium', 'Colombia Unveiled', 'Prumo', 'LinkFlow']) {
+  for (const name of ['VÉRTA', 'Bot Discord Premium', 'Colombia Unveiled', 'Prumo', 'Forja Dev', 'LinkFlow']) {
     await page.getByRole('button', {name, exact:true}).click()
     await expect(page.locator('.preview h3')).toHaveText(name)
     await expect.poll(()=>page.locator('.preview img').evaluate((img:HTMLImageElement)=>img.naturalWidth)).toBeGreaterThan(0)
   }
-  await page.getByRole('link',{name:'Abrir projeto'}).click()
+  await page.getByRole('link',{name:'Detalhes'}).click()
   await expect(page).toHaveURL(/projetos\/linkflow\/$/)
 })
 
@@ -324,7 +326,7 @@ test('o HTML pré-renderizado mantém conteúdo e links com JavaScript desligado
     const link = page.getByRole('link', { name: 'Ver projeto Prumo' })
     await link.click()
     await expect(page.getByRole('heading', { name: 'Prumo', level: 1 })).toBeVisible()
-    await expect(page.getByRole('link', { name: 'Ver demonstração' })).toBeVisible()
+    await expect(page.getByRole('link', { name: 'Acessar projeto' })).toBeVisible()
   } finally { await context.close() }
 })
 
@@ -333,7 +335,7 @@ test('galeria e lista preservam filtros e atalhos para os estudos', async ({ pag
   await page.goto('/#projetos')
   await page.getByRole('button', { name:'Exibir em grade' }).click()
   const cards = page.locator('.project-showcase > li')
-  await expect(cards).toHaveCount(5)
+  await expect(cards).toHaveCount(6)
   const row = (i: number) => cards.nth(i).evaluate(node => node.getBoundingClientRect().y)
   expect(await row(0)).toBe(await row(1))
   await page.getByRole('button', { name: 'Exibir em lista' }).click()
@@ -381,4 +383,40 @@ test('menu móvel permite navegar pelo teclado e abrir a busca', async ({ page }
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Contato', exact: true }).click()
   await expect(page.locator('.shortcuts a[href="/#contato"]')).toHaveAttribute('aria-current', 'location')
+})
+
+test('a seleção troca o link externo e mantém os detalhes no portfólio', async ({ page }) => {
+  await reduced(page)
+  await page.setViewportSize({ width: 390, height: 760 })
+  await page.goto('/#projetos')
+  const preview = page.locator('.preview')
+  await page.getByRole('button', { name: 'Bot Discord Premium', exact: true }).click()
+  await expect(preview.getByRole('link', { name: 'Ver status do painel' })).toHaveAttribute('href', 'https://discord-premium-staging.erickhatano.workers.dev/')
+  for (const [name, href] of [
+    ['VÉRTA', 'https://verta-fluxos-homologacao.erickhatano.workers.dev/'],
+    ['Prumo', 'https://prumo.erickhatano.workers.dev/'],
+    ['LinkFlow', 'https://linkflow-ecl.pages.dev'],
+    ['Colombia Unveiled', 'https://colombia-unveiled.onrender.com'],
+    ['Forja Dev', 'https://forja-dev.erickhatano.workers.dev/'],
+  ]) {
+    await page.getByRole('button', { name, exact: true }).click()
+    const access = preview.getByRole('link', { name: 'Acessar projeto' })
+    await expect(access).toHaveAttribute('href', href)
+    await expect(access).toHaveAttribute('target', '_blank')
+    await expect(access).toBeInViewport()
+  }
+  await preview.getByRole('link', { name: 'Detalhes' }).click()
+  await expect(page).toHaveURL(/projetos\/forja-dev\/$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Forja Dev' })).toBeVisible()
+  const external = page.getByRole('link', { name: 'Acessar projeto' })
+  await expect(external).toHaveAttribute('href', 'https://forja-dev.erickhatano.workers.dev/')
+  await page.context().route('https://forja-dev.erickhatano.workers.dev/**', r => r.fulfill({ body: 'Forja Dev' }))
+  const popup = page.waitForEvent('popup')
+  await external.click()
+  const tab = await popup
+  await expect(tab).toHaveURL('https://forja-dev.erickhatano.workers.dev/')
+  await tab.close()
+  await expect(page).toHaveURL(/projetos\/forja-dev\/$/)
+  await page.getByRole('button', { name: 'Próxima captura' }).click()
+  await expect(page.locator('.gallery-image img')).toHaveAttribute('src', '/media/forja-trilhas.webp')
 })

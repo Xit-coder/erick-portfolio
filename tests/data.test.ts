@@ -17,7 +17,8 @@ describe('dados do portfólio', () => {
     expect(pageMetadata('/').index).toBe(true)
   })
   it('mantém os estudos de caso distintos, sem links de fontes privadas', () => {
-    expect(new Set(projects.map(item => item.slug)).size).toBe(5)
+    expect(new Set(projects.map(item => item.slug)).size).toBe(6)
+    expect(projects.find(item => item.slug === 'forja-dev')?.demo).toBe('https://forja-dev.erickhatano.workers.dev/')
     expect(projects.find(item => item.slug === 'linkflow')?.demo).toBe('https://linkflow-ecl.pages.dev')
     expect(projects.filter(item => item.repository).map(item => item.slug)).toEqual([])
     expect(projects.every(item => item.shots.length > 0)).toBe(true)

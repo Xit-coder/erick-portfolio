@@ -9,7 +9,7 @@ import { Dialog } from './Dialog'
 const entries = [
   ...sections.map(([id, label]) => ({ label, group: 'Seção', icon: Hash, to: '/#' + id, keywords: '' })),
   { label: 'DevLab', group: 'Seção', icon: Hash, to: '/#devlab', keywords: 'laboratório' },
-  ...projects.map(project => ({ label: project.name, group: 'Projeto', icon: FolderOpen, to: projectPath(project.slug), keywords: project.stack.join(' ') })),
+  ...projects.map(project => ({ label: project.name, group: 'Projeto', icon: FolderOpen, to: projectPath(project.slug), keywords: [...project.stack, ...(project.aliases ?? [])].join(' ') })),
   ...skills.flatMap(category => category.items.map(([name]) => ({
     label: name, group: 'Tecnologia', icon: Hash, to: '/#skill-' + name.toLowerCase().replaceAll(' ', '-'), keywords: category.title,
   }))),

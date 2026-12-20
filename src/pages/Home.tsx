@@ -1,4 +1,4 @@
-import { ArrowRight, Plus } from 'lucide-react'
+import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Github, Linkedin, Whatsapp } from '../components/BrandIcons'
 import { Contact } from '../components/Contact'
@@ -30,10 +30,7 @@ export default function Home() {
     </section>
     <section className="shell projects-section" id="projetos" aria-labelledby="project-title">
       <ProjectList/>
-      <details className="github-disclosure">
-        <summary>Atividade no GitHub <Plus size={16} aria-hidden="true"/></summary>
-        <GitHubActivity/>
-      </details>
+      <GitHubActivity/>
     </section>
     <Profile/>
     <Contact/>

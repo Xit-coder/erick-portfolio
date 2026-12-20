@@ -4,7 +4,7 @@ Execute os comandos do README para verificar a versão atual. Os testes do Playw
 
 - A página inicial deve abrir sem sobreposição, respeitar movimento reduzido e permitir pausar a cena. A introdução opcional pode ser pulada.
 - Arraste, maximize, minimize e restaure a janela. Confira o foco no menu Iniciar e o fechamento com Escape.
-- Alterne entre pastas, grade e lista, combine os filtros, limpe a seleção e confira as capturas nos cinco estudos de caso.
+- Alterne entre pastas, grade e lista, combine os filtros, limpe a seleção e confira as capturas nos seis estudos de caso.
 - Teste os links de contato e o texto do rascunho no parâmetro `text` do WhatsApp. Nenhum teste envia mensagens.
 - Verifique a navegação por teclado, a versão sem JavaScript e as duas opções de tema. Os testes incluem o axe e larguras de 320 a 2560 px.
 - Use `SITE_URL` no build da auditoria de SEO. A pontuação do Lighthouse depende do dispositivo, da rede e da carga durante o teste.

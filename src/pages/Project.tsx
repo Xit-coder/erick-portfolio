@@ -1,8 +1,8 @@
-import { ArrowLeft, ArrowUpRight, Check } from 'lucide-react'
+import { ArrowLeft, Check } from 'lucide-react'
 import { Github } from '../components/BrandIcons'
 import { Link, useParams } from 'react-router-dom'
 import { Gallery } from '../components/Gallery'
-import { ProjectCard } from '../components/ProjectList'
+import { ProjectAccess, ProjectCard } from '../components/ProjectList'
 import { projects } from '../data/projects'
 import { NotFound } from './NotFound'
 
@@ -24,11 +24,12 @@ export function ProjectPage() {
       </div>
       <div className="detail-summary">
         <span className="status">{project.status}</span>
-        <p>{project.overview}</p>
-        {(project.demo || project.repository) && <div className="detail-links">
-          {project.demo && <a className="button primary" href={project.demo} target="_blank" rel="noreferrer">Ver demonstração <ArrowUpRight size={17}/></a>}
+        <div className="detail-links">
+          <ProjectAccess project={project}/>
           {project.repository && <a className="button secondary" href={project.repository} target="_blank" rel="noreferrer"><Github size={17}/> Repositório público</a>}
-        </div>}
+        </div>
+        {project.accessNote && <p className="access-note">{project.accessNote}</p>}
+        <p>{project.overview}</p>
       </div>
     </div>
     <Gallery key={project.slug} shots={project.shots} name={project.name}/>
