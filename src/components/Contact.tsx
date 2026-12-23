@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { ArrowRight, ArrowUpRight, Clipboard, Mail } from 'lucide-react'
 import { Github, Linkedin, Whatsapp } from './BrandIcons'
 import { profile } from '../data/site'
@@ -6,7 +6,9 @@ import { copyText } from '../lib/browser'
 
 type Draft = { subject: string; body: string }
 
-export function Contact() {
+export function Contact({ brief }: { brief?: { message: string } }) {
+  const subject = useRef<HTMLInputElement>(null)
+  const message = useRef<HTMLTextAreaElement>(null)
   const [interactive, setInteractive] = useState(false)
   const [draft, setDraft] = useState<Draft>()
   const [feedback, setFeedback] = useState('')
@@ -14,6 +16,14 @@ export function Contact() {
   const text = draft ? draft.subject + '\n\n' + draft.body : ''
 
   useEffect(() => setInteractive(true), [])
+
+  useEffect(() => {
+    if (!brief || !subject.current || !message.current) return
+    resetDraft()
+    subject.current.value = 'Meu site no Estúdio Digital'
+    message.current.value = brief.message
+    setFeedback('Briefing preenchido. Inclua seu nome e revise a mensagem antes de prepará-la.')
+  }, [brief])
 
   function resetDraft() {
     setDraft(undefined)
@@ -63,9 +73,9 @@ export function Contact() {
           <fieldset disabled={!interactive}>
             <div className="form-row">
               <label>Seu nome<input name="name" autoComplete="name" required maxLength={80}/></label>
-              <label>Assunto<input name="subject" required maxLength={120}/></label>
+              <label>Assunto<input ref={subject} name="subject" required maxLength={120}/></label>
             </div>
-            <label>Mensagem<textarea name="message" rows={4} required minLength={10} maxLength={1800} placeholder="Escreva pelo menos 10 caracteres."/></label>
+            <label>Mensagem<textarea ref={message} name="message" rows={brief ? 8 : 4} required minLength={10} maxLength={1800} placeholder="Escreva pelo menos 10 caracteres."/></label>
             <button type="submit" className="button primary">Preparar mensagem <ArrowRight size={18}/></button>
           </fieldset>
         </form>

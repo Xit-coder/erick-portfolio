@@ -7,6 +7,7 @@
 | `src/App.tsx` | Rotas, tema, introdução opcional e ferramentas globais. |
 | `src/pages/` | Página inicial, estudos de caso e erro 404. |
 | `src/components/` | Área de trabalho, galeria, formulário, cena em pixel art, menu de comandos e atividade do GitHub. |
+| `src/studio/` | Configuração, simulador de sites e geração de briefing em texto. |
 | `src/data/` | Perfil, projetos, tecnologias, DevLab e metadados. |
 | `src/lib/` | Navegação, animações, busca, armazenamento e GitHub. |
 | `public/` | Fontes e licenças, mídias locais, favicon e cabeçalhos de cache. |
@@ -25,9 +26,15 @@ Pixelify Sans identifica as janelas e os títulos. JetBrains Mono aparece nos me
 
 A introdução em tela cheia é opcional. A barra de tarefas, as configurações e a busca abrem `Intro.tsx`, que carrega GSAP sob demanda. É possível pular com o botão ou com Escape. Em movimento reduzido, a introdução exibe um quadro estático.
 
-`ProjectList.tsx` compartilha os filtros de categoria, tecnologia e status entre pastas, grade e lista. `navigation.ts` usa Intersection Observer e Web Animations para as transições durante a rolagem.
+`ProjectList.tsx` compartilha os filtros de categoria, tecnologia e status entre pastas, grade e lista. `navigation.ts` gerencia as âncoras e o foco. `motion.tsx` observa a entrada das capturas na própria área de rolagem e controla uma máscara por CSS. O conteúdo é legível por padrão. A pausa global, o movimento reduzido e a visibilidade da aba controlam as animações. A janela usa Web Animations para abrir, minimizar e restaurar. A galeria ampliada importa GSAP sob demanda.
 
 O menu de busca encontra projetos, tecnologias e ações como tema e reprodução da abertura. Aceita Ctrl + K ou Cmd + K, setas, Enter e Escape.
+
+## Estúdio Digital
+
+`Home.tsx` importa o Estúdio na primeira visita a `/#estudio`. As configurações usam listas de valores permitidos e limites de texto em `config.ts`. `Preview.tsx` renderiza o texto via React e usa somente imagens locais licenciadas. As variáveis de cor, as fontes e as regras responsivas ficam restritas à prévia. A navegação entre suas seções move o foco e a rolagem interna sem alterar o histórico do portfólio.
+
+O botão Salvar grava `eh-studio-v1` em `localStorage`. Se o armazenamento estiver indisponível, a interface avisa e o briefing continua disponível para download. A função `brief` gera o mesmo texto usado no arquivo e no contato. O formulário permite editar o rascunho antes de abrir o canal escolhido. O simulador dispensa contas, backend e publicação. Consulte [as fontes das imagens](ESTUDIO-ASSETS.md).
 
 ## Atualizar o conteúdo
 

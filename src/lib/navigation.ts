@@ -1,8 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { useLocation } from 'react-router-dom'
-import { prefersReducedMotion } from './browser'
 
-export function usePageMotion(intro: boolean) {
+export function usePageNavigation() {
   const { pathname, hash, key } = useLocation()
   const lastPage = useRef('')
   useEffect(() => {
@@ -18,7 +17,11 @@ export function usePageMotion(intro: boolean) {
         if (disclosure instanceof HTMLDetailsElement && !disclosure.open) {
           disclosure.open = true
         }
-        anchor.scrollIntoView({ block: 'start', behavior: previous && !prefersReducedMotion() ? 'smooth' : 'instant' })
+        // Desktop resets the window when an app opens. Only scroll for subtargets.
+        if (!anchor.matches('section, main')) {
+          const smooth = previous && anchor.closest('.desktop')?.getAttribute('data-motion') === 'on'
+          anchor.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'instant' })
+        }
         if (previous) {
           anchor.tabIndex = -1
           anchor.focus({ preventScroll: true })
@@ -33,38 +36,4 @@ export function usePageMotion(intro: boolean) {
     })
     return () => cancelAnimationFrame(frame)
   }, [pathname, hash, key])
-
-  useEffect(() => {
-    if (intro || typeof IntersectionObserver !== 'function') return
-    const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    if (motion.matches) return
-    const animations = new Set<Animation>()
-    const observer = new IntersectionObserver(entries => {
-      let delay = 0
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue
-        observer.unobserve(entry.target)
-        if (motion.matches || entry.boundingClientRect.top < innerHeight * .3) continue
-        const animation = entry.target.animate(
-          [{ opacity: .76, transform: 'translateY(12px)' }, { opacity: 1, transform: 'translateY(0)' }],
-          { duration: 420, delay, easing: 'cubic-bezier(.2,.75,.3,1)', fill: 'backwards' },
-        )
-        animations.add(animation)
-        animation.onfinish = () => { animations.delete(animation) }
-        delay = Math.min(delay + 40, 120)
-      }
-    }, { threshold: .12 })
-    const cancel = () => {
-      animations.forEach(animation => animation.cancel())
-      animations.clear()
-    }
-    const motionChanged = () => { if (motion.matches) cancel() }
-    motion.addEventListener('change', motionChanged)
-    document.querySelectorAll('[data-reveal]').forEach(target => observer.observe(target))
-    return () => {
-      observer.disconnect()
-      motion.removeEventListener('change', motionChanged)
-      cancel()
-    }
-  }, [pathname, intro])
 }

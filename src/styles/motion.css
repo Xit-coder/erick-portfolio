@@ -1,0 +1,31 @@
+:root {
+  --eh-quick: 140ms;
+  --eh-enter: 280ms;
+}
+
+/* Keep text, links and the zoom controls outside the mask. Once the capture is
+   in view the inline property disappears, along with the extra paint layer. */
+@media (prefers-reduced-motion: no-preference) {
+  .desktop[data-motion="on"] [data-reveal-image][data-revealing] {
+    clip-path: inset(0 calc(var(--eh-reveal) * 18%) 0 0);
+  }
+  .desktop[data-motion="on"] :is(img[data-revealing], [data-revealing] img) {
+    scale: calc(1 + var(--eh-reveal) * .04);
+  }
+  .desktop[data-motion="on"] [data-revealing] img {
+    translate: 0 calc(var(--eh-reveal) * var(--eh-reveal-shift, 12px));
+  }
+}
+
+/* The animated sky has its own pause control and must keep its current frame. */
+.desktop[data-motion="off"] :not(.night, .night *),
+.desktop[data-motion="off"] *::before,
+.desktop[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+.desktop[data-motion="off"] :is(.case-link:hover, .case-link:hover picture, .button:hover) {
+  transform: none;
+}
+.desktop[data-motion="off"] .shortcuts a:hover svg { translate: none; }

@@ -1,11 +1,12 @@
-import { Component, Suspense, lazy, useCallback, useEffect, useState, type ReactNode } from 'react'
-import { Link, Route, Routes, useLocation } from 'react-router-dom'
+import { Component, Suspense, lazy, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
+import { Route, Routes, useLocation } from 'react-router-dom'
 import { Desktop } from './components/Desktop'
 import Intro, { IntroPreview } from './components/Intro'
 import { pageMetadata } from './data/seo'
 import { prefersReducedMotion, readStorage, writeStorage } from './lib/browser'
-import { usePageMotion } from './lib/navigation'
+import { usePageNavigation } from './lib/navigation'
 import Home from './pages/Home'
+import type { StudioDraft } from './studio/Studio'
 import { ProjectPage } from './pages/Project'
 import { NotFound } from './pages/NotFound'
 
@@ -27,8 +28,10 @@ export function App() {
   const [intro, setIntro] = useState<IntroMode>(null)
   const [panel, setPanel] = useState<Panel>(null)
   const [feedback, setFeedback] = useState('')
+  // A draft survives client-side route changes only. Saving remains explicit.
+  const studioDraft = useRef<StudioDraft | null>(null)
   const { pathname } = useLocation()
-  usePageMotion(intro !== null)
+  usePageNavigation()
 
   const finishIntro = useCallback(() => setIntro(null), [])
   const introUnavailable = useCallback(() => {
@@ -73,10 +76,21 @@ export function App() {
   }, [feedback])
 
   return <>
-    <a className="skip-link" href="#conteudo">Pular para o conteúdo</a>
+    <a className="skip-link" href="#conteudo" onClick={event => {
+      // Hashes select desktop apps. Move focus without switching the active app.
+      const main = document.getElementById('conteudo')
+      if (!main) return
+      event.preventDefault()
+      if (main.closest('[hidden], [inert]')) {
+        document.querySelector<HTMLButtonElement>('.task')?.focus()
+        return
+      }
+      main.tabIndex = -1
+      main.focus({ preventScroll: true })
+    }}>Pular para o conteúdo</a>
     <Desktop theme={theme} toggleTheme={toggleTheme} open={setPanel} replayIntro={replayIntro} suspended={intro !== null}>
       <Routes>
-        <Route path="/" element={<Home/>}/>
+        <Route path="/" element={<Home studioDraft={studioDraft}/>}/>
         <Route path="/projetos/:slug" element={<ProjectPage/>}/>
         <Route path="*" element={<NotFound/>}/>
       </Routes>

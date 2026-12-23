@@ -38,6 +38,23 @@ const symbols = {
     <path fill="#5446aa" d="M2 15h20v5H2z"/><path fill="#0a1437" d="M1 13h22v1H1z"/>
     <path fill="#fff399" d="M5 12h2v4H5zm12 0h2v4h-2z"/>
   </>,
+  estudio: <>
+    {/* Página de amostras e lápis de edição. */}
+    <path fill="#091333" d="M1 3h19v18H1z"/>
+    <path fill="#e0ebff" d="M2 4h17v16H2z"/>
+    <path fill="#6b95ee" d="M2 4h17v3H2z"/>
+    <path fill="#fff" d="M3 5h2v1H3zm3 0h2v1H6z"/>
+    <path fill="#2549a9" d="M4 9h9v2H4zm0 7h5v2H4z"/>
+    <path fill="#ed6487" d="M4 12h3v3H4z"/>
+    <path fill="#129782" d="M8 12h3v3H8z"/>
+    <g transform="translate(20 1) rotate(35)">
+      <path fill="#091333" d="M0 0h5v1h1v16H5v2H4v2H3v2H2v-2H1v-2H0v-2h-1V1H0z"/>
+      <path fill="#ffd973" d="M0 5h5v11H0z"/>
+      <path fill="#e98e30" d="M3 5h2v11H3z"/>
+      <path fill="#ff92b4" d="M0 1h5v3H0z"/>
+      <path fill="#ffffd0" d="M1 17h3v2H1z"/>
+    </g>
+  </>,
   contato: <>
     <path fill="#091333" d="M0 5h24v16H0z"/><path fill="#ffa6b7" d="M1 6h22v14H1z"/>
     <path fill="#fff7e9" d="M1 6h22v1L12 15 1 7zM2 19l8-6 2 2 2-2 8 6z"/>

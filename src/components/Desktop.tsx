@@ -1,12 +1,20 @@
-import { useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Minus, Moon, Pause, Play, RotateCcw, Search, Settings2, Square, Sun, X, Copy } from 'lucide-react'
 import { sections } from '../data/site'
 import { projects, projectPath } from '../data/projects'
+import { MotionContext } from '../lib/motion'
+import { useDesktopPointer } from '../lib/pointer'
 import { NightScene } from './NightScene'
 import { PixelIcon } from './PixelIcon'
 
 const apps = sections.map(([id, label]) => ({ id, label }))
+const compactLabels: Record<string, string> = {
+  sobre: 'Sobre', tecnologias: 'Tech', experiencia: 'Exper.', estudio: 'Estúdio',
+}
+
+type WindowState = 'open' | 'minimizing' | 'hidden' | 'restoring'
+
 function Clock() {
   const [time, setTime] = useState('')
   useEffect(() => {
@@ -31,14 +39,22 @@ export function Desktop({ children, theme, toggleTheme, open, replayIntro, suspe
   const { hash, pathname, key } = useLocation()
   const navigate = useNavigate()
   const [ready, setReady] = useState(false)
-  const [minimized, setMinimized] = useState(false)
+  const [phase, setPhase] = useState<WindowState>('open')
+  const minimized = phase === 'hidden' || phase === 'minimizing'
   const [zoom, setZoom] = useState(false)
   const [menu, setMenu] = useState(false)
-  const [paused, setPaused] = useState(true)
+  const [paused, setPaused] = useState(false)
+  const [reduced, setReduced] = useState(false)
+  const [visible, setVisible] = useState(true)
+  const motion = ready && !paused && !reduced && visible && !suspended
+  const contentMotion = motion && !minimized
+  const shortcuts = useRef<HTMLElement>(null)
+  useDesktopPointer(shortcuts)
+  const flight = useRef<Animation | null>(null)
   const frame = useRef<HTMLDivElement>(null)
   const start = useRef<HTMLButtonElement>(null)
   const task = useRef<HTMLButtonElement>(null)
-  const drag = useRef<{x: number; y: number} | null>(null)
+  const drag = useRef<{x: number; y: number; left: number; top: number} | null>(null)
   // A URL fragment isn't sent to the server. Use it only after hydration.
   const id = ready ? hash.slice(1) : ''
   const section = id.startsWith('skill-') ? 'tecnologias' : id === 'devlab' ? 'experiencia' : id
@@ -54,24 +70,83 @@ export function Desktop({ children, theme, toggleTheme, open, replayIntro, suspe
   useEffect(() => {
     setReady(true)
     const motion = matchMedia('(prefers-reduced-motion: reduce)')
-    const update = () => setPaused(motion.matches)
+    const update = () => setReduced(motion.matches)
+    const onVisibility = () => setVisible(!document.hidden)
+    onVisibility()
+    document.addEventListener('visibilitychange', onVisibility)
     update()
     motion.addEventListener('change', update)
     window.addEventListener('resize', resetPosition)
     return () => {
+      document.removeEventListener('visibilitychange', onVisibility)
       motion.removeEventListener('change', update)
       window.removeEventListener('resize', resetPosition)
     }
   }, [])
-  useEffect(() => {
+  useLayoutEffect(() => {
     setMenu(false)
-    setMinimized(false)
+    setPhase('open')
+    flight.current?.cancel()
+    flight.current = null
     resetPosition()
     if (!ready) return
     const box = frame.current?.querySelector('.window-content')
     if (box) box.scrollTop = 0
     if (hash || pathname !== '/') frame.current?.focus({preventScroll:true})
   }, [key, ready, hash, pathname])
+  const previousApp = useRef('')
+  useLayoutEffect(() => {
+    if (!ready) return
+    const previous = previousApp.current
+    previousApp.current = active
+    const node = frame.current
+    if (!motion || !node?.animate || previous === active || !previous) return
+    const opening = node.animate([
+      { transform: 'translateY(6px) scale(.985)', opacity: .78 },
+      { transform: 'none', opacity: 1 },
+    ], { duration: 195, easing: 'cubic-bezier(.2,.75,.3,1)' })
+    return () => opening.cancel()
+  }, [active, ready, motion, phase])
+
+  // Measure only at the endpoints. A translated or maximized window still
+  // folds into its own taskbar icon without changing its layout or scroll.
+  useLayoutEffect(() => {
+    if (phase === 'open' || phase === 'hidden') {
+      flight.current?.cancel()
+      flight.current = null
+      return
+    }
+    const node = frame.current
+    const target = task.current
+    const leaving = phase === 'minimizing'
+    if (!leaving) node?.focus({ preventScroll: true })
+    const finish = () => setPhase(leaving ? 'hidden' : 'open')
+    if (!motion || !node?.animate || !target) {
+      finish()
+      return
+    }
+    if (flight.current) {
+      flight.current.onfinish = finish
+      flight.current.reverse()
+      return
+    }
+    const from = node.getBoundingClientRect()
+    const to = target.getBoundingClientRect()
+    const dx = to.left + to.width / 2 - from.left - from.width / 2
+    const dy = to.top + to.height / 2 - from.top - from.height / 2
+    const scale = Math.min(to.width / from.width, to.height / from.height)
+    flight.current = node.animate([
+      { transform: 'none', opacity: 1 },
+      { transform: `translate(${dx}px, ${dy}px) scale(${scale})`, opacity: 0 },
+    ], {
+      duration: 235, direction: leaving ? 'normal' : 'reverse',
+      easing: leaving ? 'cubic-bezier(.5,0,.7,.3)' : 'cubic-bezier(.2,.8,.3,1)',
+      fill: 'both',
+    })
+    flight.current.onfinish = finish
+  }, [phase, motion])
+  useEffect(() => () => flight.current?.cancel(), [])
+
   useEffect(() => {
     if (!menu) return
     document.querySelector<HTMLElement>('#start-menu a')?.focus()
@@ -86,36 +161,39 @@ export function Desktop({ children, theme, toggleTheme, open, replayIntro, suspe
     const node = frame.current
     if (!node || zoom || event.button !== 0 || (event.target as Element).closest('button') || innerWidth <= 940 || innerHeight <= 540) return
     const {left,top} = node.getBoundingClientRect()
-    drag.current = {x:event.clientX-left, y:event.clientY-top}
+    const area = node.parentElement!.getBoundingClientRect()
+    drag.current = {x:event.clientX-left, y:event.clientY-top, left:area.left, top:area.top}
     event.currentTarget.setPointerCapture(event.pointerId)
   }
   function move(event: PointerEvent<HTMLElement>) {
     const node = frame.current
     if (!node || !drag.current || !event.currentTarget.hasPointerCapture(event.pointerId)) return
     const area = node.parentElement!
-    const x = Math.min(area.clientWidth - node.offsetWidth, Math.max(0, event.clientX-drag.current.x))
-    const y = Math.min(area.clientHeight - node.offsetHeight, Math.max(0, event.clientY-drag.current.y))
+    const x = Math.min(area.clientWidth - node.offsetWidth, Math.max(0, event.clientX-drag.current.x-drag.current.left))
+    const y = Math.min(area.clientHeight - node.offsetHeight, Math.max(0, event.clientY-drag.current.y-drag.current.top))
     node.style.translate = (x-node.offsetLeft) + 'px ' + (y-node.offsetTop) + 'px'
   }
   function maximize() { resetPosition(); setZoom(value => !value) }
   function minimize() {
-    setMinimized(true)
-    task.current?.focus()
+    task.current?.focus({ preventScroll: true })
+    setPhase('minimizing')
   }
   function close() {
+    if (active === 'inicio') { minimize(); return }
     setZoom(false)
-    if (active === 'inicio') { resetPosition(); minimize() }
-    else navigate(active === 'detail' ? '/#projetos' : '/#inicio')
+    navigate(active === 'detail' ? '/#projetos' : '/#inicio')
   }
-  return <div className="desktop" data-ready={ready} data-active={active} data-zoom={zoom && !minimized}>
-    <NightScene paused={paused || suspended}/>
-    <nav className="shortcuts" aria-label="Área de trabalho" hidden={zoom && !minimized}>
-      {apps.slice(1).map(app => <Link key={app.id} to={'/#'+app.id} aria-current={active === app.id && !minimized ? 'location' : undefined}>
-        <PixelIcon name={app.id}/><span>{app.label}</span>
+  return <div className="desktop" data-ready={ready} data-active={active} data-zoom={zoom && phase !== 'hidden'} data-motion={contentMotion ? 'on' : 'off'}>
+    <NightScene paused={!motion}/>
+    <nav ref={shortcuts} className="shortcuts" aria-label="Área de trabalho" hidden={zoom && !minimized}>
+      {apps.slice(1).map(app => <Link key={app.id} to={'/#'+app.id} aria-label={app.label} aria-current={active === app.id && !minimized ? 'location' : undefined}>
+        <PixelIcon name={app.id}/>
+        <span className="shortcut-label">{app.label}</span>
+        <span className="shortcut-small">{compactLabels[app.id] ?? app.label}</span>
       </Link>)}
     </nav>
     <div className="work-area">
-      <div className="window" tabIndex={-1} ref={frame} hidden={minimized}>
+      <div className="window" tabIndex={-1} ref={frame} hidden={phase === 'hidden'} inert={minimized}>
         <div className="titlebar" onPointerDown={grab} onPointerMove={move} onLostPointerCapture={() => { drag.current = null }}
           onDoubleClick={event => { if (!(event.target as Element).closest('button')) maximize() }}>
           <PixelIcon name={icon}/><span>{title}</span>
@@ -123,7 +201,7 @@ export function Desktop({ children, theme, toggleTheme, open, replayIntro, suspe
           <button aria-label={zoom ? 'Restaurar tamanho' : 'Maximizar janela'} title={zoom ? 'Restaurar' : 'Maximizar'} onClick={maximize}>{zoom ? <Copy/> : <Square/>}</button>
           <button aria-label="Fechar janela" title="Fechar" onClick={close}><X/></button>
         </div>
-        <div className="window-content">{children}</div>
+        <div className="window-content"><MotionContext.Provider value={contentMotion}>{children}</MotionContext.Provider></div>
       </div>
     </div>
 
@@ -138,13 +216,14 @@ export function Desktop({ children, theme, toggleTheme, open, replayIntro, suspe
         </nav>}
       </div>
       <button ref={task} className="task" aria-label={minimized ? 'Restaurar janela' : 'Ocultar janela'}
-        onClick={() => {setMinimized(!minimized); if (minimized) requestAnimationFrame(() => frame.current?.focus())}}
+        onClick={() => minimized ? setPhase('restoring') : minimize()}
         aria-pressed={!minimized}><PixelIcon name={icon}/><span>{title}</span></button>
       <div className="tray">
         <button title="Buscar (Ctrl + K)" aria-label="Abrir menu de comandos" onClick={() => open('palette')}><Search/></button>
         <button title="Reproduzir introdução" aria-label="Reproduzir introdução" onClick={replayIntro}><RotateCcw/></button>
-        <button aria-label={paused ? 'Iniciar animação' : 'Pausar animação'} title={paused ? 'Iniciar animação' : 'Pausar animação'}
-          onClick={()=>setPaused(!paused)}>{paused ? <Play/> : <Pause/>}</button>
+        <button aria-label={paused || reduced ? 'Iniciar animação' : 'Pausar animação'}
+          disabled={reduced} title={reduced ? 'Movimento reduzido pelo sistema' : paused ? 'Iniciar animação' : 'Pausar animação'}
+          onClick={()=>setPaused(!paused)}>{paused || reduced ? <Play/> : <Pause/>}</button>
         <button title="Alternar tema" aria-label="Alternar tema" onClick={toggleTheme}>{theme === 'dark' ? <Sun/> : <Moon/>}</button>
         <button title="Configurações" aria-label="Configurações" onClick={() => open('settings')}><Settings2/></button>
         <Clock/>

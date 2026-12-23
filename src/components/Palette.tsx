@@ -7,7 +7,7 @@ import { matchesQuery } from '../lib/commands'
 import { Dialog } from './Dialog'
 
 const entries = [
-  ...sections.map(([id, label]) => ({ label, group: 'Seção', icon: Hash, to: '/#' + id, keywords: '' })),
+  ...sections.map(([id, label]) => ({ label, group: 'Seção', icon: Hash, to: '/#' + id, keywords: id === 'estudio' ? 'personalizar site briefing' : '' })),
   { label: 'DevLab', group: 'Seção', icon: Hash, to: '/#devlab', keywords: 'laboratório' },
   ...projects.map(project => ({ label: project.name, group: 'Projeto', icon: FolderOpen, to: projectPath(project.slug), keywords: [...project.stack, ...(project.aliases ?? [])].join(' ') })),
   ...skills.flatMap(category => category.items.map(([name]) => ({
@@ -27,7 +27,7 @@ export default function Palette({ close, theme, replayIntro }: {
     { label: 'Reproduzir introdução', group: 'Ação', icon: RotateCcw, run: replayIntro, keywords: 'abertura apresentação' },
   ]
   const all = query.trim() ? [...entries.map(({ to, ...entry }) => ({ ...entry, run: () => navigate(to) })), ...actions]
-    : [...entries.slice(0, 6).map(({ to, ...entry }) => ({ ...entry, run: () => navigate(to) })), ...actions]
+    : [...entries.slice(0, sections.length).map(({ to, ...entry }) => ({ ...entry, run: () => navigate(to) })), ...actions]
   const results = all.filter(entry => matchesQuery(query, [entry.label, entry.group, entry.keywords].join(' ')))
   const choose = (position: number) => {
     const item = results[position]

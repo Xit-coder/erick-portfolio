@@ -1,6 +1,6 @@
 # Erick Hatano
 
-Portfólio de Erick Hatano em forma de área de trabalho retrô. A janela inicial apresenta o autor e os atalhos para GitHub, LinkedIn e WhatsApp. Os ícones abrem projetos, perfil, tecnologias, experiência e contato.
+Portfólio de Erick Hatano em forma de área de trabalho retrô. A janela inicial apresenta o autor e os atalhos para GitHub, LinkedIn e WhatsApp. Os ícones abrem projetos, perfil, tecnologias, experiência, contato e Estúdio Digital.
 
 ## Navegação
 
@@ -10,6 +10,14 @@ Portfólio de Erick Hatano em forma de área de trabalho retrô. A janela inicia
 - No celular, os atalhos ficam acima da janela e o conteúdo rola dentro dela. Sem JavaScript, as seções aparecem em sequência e os estudos de caso permanecem acessíveis.
 
 [Produção](https://erick-hatano-portfolio.pages.dev/)
+
+## Estúdio Digital
+
+Abra `/#estudio` pelo atalho, pelo menu Iniciar ou pela busca. Escolha entre uma página de negócio, um portfólio e um catálogo. Experimente as marcas fictícias de cafeteria, arquitetura e fotografia, edite a chamada e selecione as seções. Os controles de tamanho simulam layouts adaptados ao espaço disponível. No celular, alterne entre **Personalizar** e **Prévia**.
+
+**Salvar** grava uma configuração neste navegador. **Restaurar padrões** também redefine a cópia salva. **Exportar briefing** baixa um arquivo de texto. **Quero um site assim** preenche o formulário de contato para revisão. A demonstração funciona localmente e o envio depende do visitante.
+
+[Imagens e licenças do Estúdio](docs/ESTUDIO-ASSETS.md)
 
 ## Executar
 

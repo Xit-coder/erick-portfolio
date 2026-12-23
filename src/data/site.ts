@@ -10,6 +10,7 @@ export const profile = {
 export const sections = [
   ['inicio', 'Início'], ['projetos', 'Projetos'], ['sobre', 'Sobre mim'],
   ['tecnologias', 'Tecnologias'], ['experiencia', 'Experiência'], ['contato', 'Contato'],
+  ['estudio', 'Estúdio Digital'],
 ] as const
 export const lab = [
   { name: 'Bot de Telegram', description: 'Automação de comandos e notificações em conversas.', status: 'Planejado' },

@@ -1,8 +1,10 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { ArrowUpRight, Columns2, LayoutGrid, List, SlidersHorizontal } from 'lucide-react'
 import { PixelIcon } from './PixelIcon'
 import { Link } from 'react-router-dom'
 import { filterProjects, projectPath, projects, shotPath, type Project } from '../data/projects'
+import { useMotion } from '../lib/motion'
+import { usePreviewPointer } from '../lib/pointer'
 
 const categories = [...new Set(projects.map(project => project.category))]
 const techs = [...new Set(projects.flatMap(project => project.stack))].sort((a, b) => a.localeCompare(b, 'pt-BR'))
@@ -50,6 +52,9 @@ function ShowcaseProject({ project }: { project: Project }) {
 function Explorer({ items }: { items: Project[] }) {
   const [selection, select] = useState('')
   const current = items.find(project => project.slug === selection) || items[0]
+  const imageLink = useRef<HTMLAnchorElement>(null)
+  const motion = useMotion()
+  usePreviewPointer(imageLink, motion)
   const shot = current.shots[0]
   return <div className="explorer">
     <div className="files" role="group" aria-label="Pastas">
@@ -57,7 +62,7 @@ function Explorer({ items }: { items: Project[] }) {
         <PixelIcon name="projetos"/>{project.name}
       </button>)}
     </div>
-    <article className="preview" key={current.slug}>
+    <article className="preview">
       <div className="preview-header">
         <h3 aria-live="polite">{current.name}</h3>
         <div className="preview-actions">
@@ -66,8 +71,9 @@ function Explorer({ items }: { items: Project[] }) {
         </div>
       </div>
       {current.accessNote && <p className="access-note">{current.accessNote}</p>}
-      <Link to={projectPath(current.slug)} aria-label={'Ver projeto ' + current.name}>
-        <img alt={shot.alt} src={shotPath(shot.file)} width="1200" height="675"/>
+      <Link className="preview-image" ref={imageLink} to={projectPath(current.slug)} aria-label={'Ver projeto ' + current.name}>
+        <img key={current.slug} alt={shot.alt} src={shotPath(shot.file)} width="1200" height="675"
+          loading="lazy" decoding="async"/>
       </Link>
       <p>{current.summary}</p>
       <p className="stack">{current.stack.slice(0,4).join(' · ')}</p>

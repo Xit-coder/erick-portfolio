@@ -1,0 +1,60 @@
+{
+  "original": [
+    {
+      "name": "VÉRTA",
+      "slug": "verta",
+      "demo": "https://verta-fluxos-homologacao.erickhatano.workers.dev/",
+      "shots": [
+        "verta-inicio",
+        "verta-catalogo",
+        "verta-solucao"
+      ]
+    },
+    {
+      "name": "LinkFlow",
+      "slug": "linkflow",
+      "demo": "https://linkflow-ecl.pages.dev",
+      "shots": [
+        "linkflow-home",
+        "linkflow-analytics"
+      ]
+    },
+    {
+      "name": "Forja Dev",
+      "slug": "forja-dev",
+      "demo": "https://forja-dev.erickhatano.workers.dev/",
+      "shots": [
+        "forja-inicio",
+        "forja-trilhas",
+        "forja-ide"
+      ]
+    },
+    {
+      "name": "Prumo",
+      "slug": "prumo",
+      "demo": "https://prumo.erickhatano.workers.dev/",
+      "shots": [
+        "prumo-home",
+        "prumo-gastos"
+      ]
+    },
+    {
+      "name": "Bot Discord Premium",
+      "slug": "discord-bot-premium",
+      "demo": "https://discord-premium-staging.erickhatano.workers.dev/",
+      "shots": [
+        "discord-home"
+      ]
+    },
+    {
+      "name": "Colombia Unveiled",
+      "slug": "colombia-unveiled",
+      "demo": "https://colombia-unveiled.onrender.com",
+      "shots": [
+        "colombia-home",
+        "colombia-quiz"
+      ]
+    }
+  ],
+  "sha256": "158a8210d4b23aac0549f4f19363f4d25083a6c650a22083fcc86dfb735d1c60"
+}
